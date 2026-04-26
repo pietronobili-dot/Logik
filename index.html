@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>AI Logistics Universe</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#060a12;--surface:#0c1220;--surface2:#111927;
+  --border:rgba(96,165,250,0.1);--border2:rgba(96,165,250,0.18);
+  --text:#c8d8f0;--muted:#4a6080;--muted2:#6b7f9a;
+  --accent:#38bdf8;--yellow:#fbbf24;--green:#34d399;
+  --orange:#fb923c;--purple:#a78bfa;--pink:#f472b6;
+  --mono:"Space Mono",monospace;--sans:"DM Sans",sans-serif;
+  --pw:300px;--hh:52px;--fh:42px;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+#hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:100;background:rgba(6,10,18,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:12px;flex-wrap:nowrap;overflow:hidden}
+.logo{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);letter-spacing:3px;white-space:nowrap;flex-shrink:0;line-height:1.3}
+.logo span{color:var(--muted);font-weight:400;font-size:9px;display:block;letter-spacing:2px}
+.vtabs{display:flex;gap:2px;flex-shrink:0}
+.vt{padding:5px 12px;background:transparent;border:1px solid var(--border);color:var(--muted2);font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .2s;border-radius:3px;white-space:nowrap}
+.vt:hover{color:var(--accent);border-color:var(--accent)}
+.vt.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.cg{display:flex;align-items:center;gap:5px}
+.cl{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;white-space:nowrap}
+select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 7px;border-radius:3px;font-size:11px;font-family:var(--sans);cursor:pointer;outline:none;transition:border .15s}
+select:hover{border-color:var(--accent)}
+.hsearch{margin-left:auto;position:relative;flex-shrink:0}
+.hsearch input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px 10px 5px 26px;border-radius:3px;font-size:11px;width:150px;outline:none;transition:all .2s}
+.hsearch input:focus{border-color:var(--accent);width:190px}
+.hsearch input::placeholder{color:var(--muted)}
+.si{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:11px;pointer-events:none}
+#cnt{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;white-space:nowrap;flex-shrink:0}
+#bctrls,#gctrls,#pctrls{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+
+#fbar{position:fixed;top:var(--hh);left:0;right:var(--pw);height:var(--fh);z-index:99;background:rgba(6,10,18,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:6px;overflow-x:auto}
+.fl{font-size:9px;font-family:var(--mono);color:var(--muted);letter-spacing:1.5px;white-space:nowrap;flex-shrink:0}
+.fs{width:1px;height:18px;background:var(--border);flex-shrink:0;margin:0 3px}
+.pill{padding:3px 9px;border-radius:10px;border:1px solid var(--border2);font-size:10px;font-family:var(--mono);color:var(--muted2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.pill:hover{color:var(--text);border-color:var(--muted2)}
+.pill.active{color:#000;font-weight:700}
+
+#main{position:fixed;top:calc(var(--hh) + var(--fh));left:0;right:var(--pw);bottom:0;overflow:hidden}
+canvas{position:absolute;inset:0;pointer-events:none}
+#viz{width:100%;height:100%}
+#pmap{width:100%;height:100%;display:none}
+
+#panel{position:fixed;top:var(--hh);right:0;bottom:0;width:var(--pw);background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;z-index:50}
+#ptabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.pt{flex:1;padding:9px 4px;font-family:var(--mono);font-size:9px;letter-spacing:1px;text-align:center;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s}
+.pt:hover{color:var(--text)}
+.pt.active{color:var(--accent);border-bottom-color:var(--accent)}
+.psec{flex:1;overflow-y:auto;display:none;padding:12px}
+.psec.active{display:block}
+
+#dempty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-align:center;gap:10px}
+#dco{display:none}
+.dn{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.ds{font-size:11px;color:var(--muted2);margin-bottom:12px}
+.dbadge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:9px;font-family:var(--mono);font-weight:700;letter-spacing:1px;margin-right:4px;margin-bottom:8px}
+.dsec{margin-bottom:12px}
+.dsect{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.dvp{font-size:12px;color:var(--yellow);font-weight:500;line-height:1.5;margin-bottom:6px}
+.dprb{font-size:11px;color:var(--text);line-height:1.6}
+.dkpi{font-size:11px;color:var(--green);font-family:var(--mono);line-height:1.5}
+.dr{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid rgba(96,165,250,0.05);font-size:11px}
+.dk{color:var(--muted2)}.dv{color:var(--text);font-weight:500;text-align:right;max-width:160px}
+.ptags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.ptag{padding:3px 8px;border-radius:3px;font-size:9px;font-family:var(--mono);font-weight:700;background:rgba(251,146,60,.15);color:var(--orange);border:1px solid rgba(251,146,60,.3);cursor:pointer}
+.ptag:hover{background:rgba(251,146,60,.25)}
+.wlink{display:block;margin-top:8px;padding:7px 12px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);border-radius:4px;color:var(--accent);font-size:11px;font-family:var(--mono);text-decoration:none;text-align:center;transition:all .2s}
+.wlink:hover{background:rgba(56,189,248,.2)}
+.br{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.bl{font-size:10px;color:var(--muted2);width:70px;flex-shrink:0;font-family:var(--mono)}
+.bt{flex:1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bf{height:100%;border-radius:3px}
+.lg{margin-bottom:16px}
+.lgt{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:7px}
+.li{display:flex;align-items:center;gap:8px;margin-bottom:6px;cursor:pointer;padding:3px 6px;border-radius:3px}
+.li:hover{background:var(--surface2)}
+.li.faded{opacity:.2}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.lt{font-size:11px;color:var(--text);flex:1}
+.lc{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.lsep{height:1px;background:var(--border);margin:10px 0}
+.pcluster{margin-bottom:8px;padding:7px 9px;border-radius:4px;background:var(--surface2);border-left:3px solid var(--orange)}
+.pcid{font-family:var(--mono);font-size:10px;color:var(--orange);font-weight:700;margin-bottom:2px}
+.pctext{font-size:10px;color:var(--text);line-height:1.4}
+.pcgap{font-size:9px;color:var(--yellow);margin-top:2px;font-family:var(--mono)}
+.vptheme{margin-bottom:8px;padding:7px 9px;border-radius:4px;background:var(--surface2);border-left:3px solid var(--yellow)}
+.vptid{font-family:var(--mono);font-size:10px;font-weight:700;margin-bottom:2px}
+.vptd{font-size:10px;color:var(--text);line-height:1.4}
+
+#tt{position:fixed;pointer-events:none;opacity:0;background:rgba(6,10,18,.97);border:1px solid var(--accent);border-radius:6px;padding:11px 13px;min-width:210px;max-width:270px;backdrop-filter:blur(20px);box-shadow:0 0 25px rgba(56,189,248,.15);transition:opacity .1s;z-index:200;font-size:11px}
+#tt.show{opacity:1}
+.ttn{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:5px;font-weight:700}
+.ttvp{color:var(--yellow);margin-bottom:5px;line-height:1.4;font-size:10px}
+.ttr{display:flex;justify-content:space-between;gap:8px;margin-bottom:2px}
+.ttk{color:var(--muted2)}.ttv{color:var(--text);font-weight:500;text-align:right}
+#ibar{position:fixed;bottom:8px;left:12px;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;pointer-events:none;z-index:50}
+.axis path,.axis line{stroke:rgba(96,165,250,0.1)}
+.axis text{fill:#4a6080;font-size:10px;font-family:"DM Sans",sans-serif}
+.ax-lbl{fill:#6b7f9a;font-size:11px;font-family:"DM Sans",sans-serif}
+.clbl{fill:rgba(200,216,240,0.1);font-family:"Space Mono",monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+.newpulse{animation:pulse 2s ease-in-out infinite}
+</style>
+</head>
+<body>
+<div id="hdr">
+  <div class="logo">AI LOGISTICS UNIVERSE<span>50 COMPANIES · APRIL 2026</span></div>
+  <div class="vtabs">
+    <button class="vt active" id="vt-bubble" onclick="setView('bubble')">◎ BUBBLE</button>
+    <button class="vt" id="vt-galaxy" onclick="setView('galaxy')">✦ GALAXY</button>
+    <button class="vt" id="vt-pain" onclick="setView('pain')">⬡ PAIN MAP</button>
+  </div>
+  <div id="bctrls">
+    <div class="cg"><span class="cl">X</span>
+      <select id="sx" onchange="renderBubble()">
+        <option value="dep" selected>Profondità Auto.</option>
+        <option value="ain">AI Intensity</option>
+        <option value="brd">Ampiezza Prodotto</option>
+        <option value="founded">Anno Fondazione</option>
+        <option value="funding">Funding ($M)</option>
+        <option value="vp_count">N. Pain Points</option>
+        <option value="p1">P1: Comunicazione</option>
+        <option value="p2">P2: Doc Automation</option>
+        <option value="p3">P3: Visibilità</option>
+        <option value="p4">P4: Pricing/Quoting</option>
+        <option value="p5">P5: Invoice Audit</option>
+        <option value="p6">P6: Compliance</option>
+        <option value="p7">P7: TMS Legacy</option>
+        <option value="p8">P8: Eccezioni</option>
+        <option value="p9">P9: Scaling Ops</option>
+        <option value="p10">P10: Carrier Match</option>
+      </select>
+    </div>
+    <div class="cg"><span class="cl">Y</span>
+      <select id="sy" onchange="renderBubble()">
+        <option value="ain" selected>AI Intensity</option>
+        <option value="dep">Profondità Auto.</option>
+        <option value="brd">Ampiezza Prodotto</option>
+        <option value="founded">Anno Fondazione</option>
+        <option value="funding">Funding ($M)</option>
+        <option value="vp_count">N. Pain Points</option>
+        <option value="p1">P1: Comunicazione</option>
+        <option value="p2">P2: Doc Automation</option>
+        <option value="p3">P3: Visibilità</option>
+        <option value="p4">P4: Pricing/Quoting</option>
+        <option value="p5">P5: Invoice Audit</option>
+        <option value="p6">P6: Compliance</option>
+        <option value="p7">P7: TMS Legacy</option>
+        <option value="p8">P8: Eccezioni</option>
+        <option value="p9">P9: Scaling Ops</option>
+        <option value="p10">P10: Carrier Match</option>
+      </select>
+    </div>
+    <div class="cg"><span class="cl">SIZE</span>
+      <select id="ss" onchange="renderBubble()">
+        <option value="funding" selected>Funding</option>
+        <option value="flat">Uguale</option>
+        <option value="vp_count">N. Pain Pts</option>
+      </select>
+    </div>
+    <div class="cg"><span class="cl">COLOR</span>
+      <select id="sc" onchange="renderBubble()">
+        <option value="prod" selected>Tipo Prodotto</option>
+        <option value="seg">Segmento</option>
+        <option value="geo">Area Geografica</option>
+        <option value="cust">Cliente Target</option>
+        <option value="era">Era Fondazione</option>
+        <option value="model">Modello Revenue</option>
+        <option value="ai">AI Intensity</option>
+        <option value="vp_main">VP Tema Primario</option>
+      </select>
+    </div>
+  </div>
+  <div id="gctrls" style="display:none">
+    <div class="cg"><span class="cl">CLUSTER</span>
+      <select id="gc" onchange="renderGalaxy()">
+        <option value="seg">Segmento</option>
+        <option value="prod">Prodotto</option>
+        <option value="geo">Geo</option>
+        <option value="era">Era</option>
+        <option value="vp_main">VP Tema</option>
+      </select>
+    </div>
+    <div class="cg"><span class="cl">COLOR</span>
+      <select id="gco" onchange="renderGalaxy()">
+        <option value="prod">Tipo Prodotto</option>
+        <option value="ai">AI Intensity</option>
+        <option value="seg">Segmento</option>
+        <option value="geo">Geo</option>
+      </select>
+    </div>
+  </div>
+  <div id="pctrls" style="display:none">
+    <span style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px">PAIN POINT UNIVERSE — dimensione = player che attaccano il pain · ⚠ = white space</span>
+  </div>
+  <div class="hsearch"><span class="si">⌕</span><input type="text" placeholder="Cerca azienda..." oninput="onSearch(this.value)"></div>
+  <span id="cnt">50 aziende</span>
+</div>
+
+<div id="fbar">
+  <span class="fl">ERA</span>
+  <div id="era-pills" style="display:flex;gap:4px"></div>
+  <div class="fs"></div>
+  <span class="fl">CLIENTE</span>
+  <div id="cust-pills" style="display:flex;gap:4px"></div>
+  <div class="fs"></div>
+  <span class="fl">AI</span>
+  <div id="ai-pills" style="display:flex;gap:4px"></div>
+  <div class="fs"></div>
+  <span class="fl">GEO</span>
+  <div id="geo-pills" style="display:flex;gap:4px"></div>
+  <div class="fs"></div>
+  <span class="fl">PAIN</span>
+  <div id="pain-pills" style="display:flex;gap:4px"></div>
+</div>
+
+<div id="main">
+  <canvas id="stars"></canvas>
+  <svg id="viz"></svg>
+  <svg id="pmap"></svg>
+</div>
+
+<div id="panel">
+  <div id="ptabs">
+    <div class="pt active" onclick="showTab('detail')">DETTAGLIO</div>
+    <div class="pt" onclick="showTab('legend')">LEGENDA</div>
+    <div class="pt" onclick="showTab('painvp')">PAIN / VP</div>
+  </div>
+  <div class="psec active" id="ps-detail">
+    <div id="dempty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.3"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>Clicca su un nodo<br>per vedere il dettaglio</span></div>
+    <div id="dco"></div>
+  </div>
+  <div class="psec" id="ps-legend"><div id="leg-content"></div></div>
+  <div class="psec" id="ps-painvp"><div id="pv-content"></div></div>
+</div>
+<div id="tt"></div>
+<div id="ibar"></div>
+
+<script>
+const COS=[
+{name:"HappyRobot",city:"San Francisco",geo:"Nord America",founded:2022,funding:62,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Enterprise",era:"2020+",model:"Usage-based",brd:3,dep:5,isNew:false,pp:["P1","P9"],vpt:["T1","T2"],vph:"AI workers che gestiscono il 100% delle chiamate logistiche 24/7",prb:"Broker e carrier ricevono centinaia di chiamate/giorno impossibili da gestire manualmente",kpi:"100k+ chiamate AI; costi op. -33%; $500M valuation",web:"happyrobot.ai"},
+{name:"Augment",city:"San Francisco",geo:"Nord America",founded:2024,funding:110,nd:false,seg:"Multi-segmento",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Enterprise",era:"2020+",model:"Usage-based",brd:4,dep:4,isNew:false,pp:["P1","P2","P9"],vpt:["T1","T2"],vph:"Augie: l'assistente AI per ogni operatore freight",prb:"Operatori freight passano la giornata a inseguire email, doc e chiamate su sistemi frammentati",kpi:"$35B+ freight gestito; $110M in 5 mesi",web:"augmentlogistics.com"},
+{name:"Vooma",city:"San Francisco",geo:"Nord America",founded:2023,funding:17,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:3,dep:4,isNew:true,pp:["P4","P1","P9"],vpt:["T1","T4"],vph:"Multi-channel AI agent: quoting, load building e voice calls senza cambiare sistemi",prb:"Broker ricevono centinaia di RFQ/giorno e fanno data entry manuale per ogni load",kpi:"5 min risparmiati/quota; 80% entry auto; $16M",web:"vooma.com"},
+{name:"Pallet",city:"San Francisco",geo:"Nord America",founded:2022,funding:27,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:3,dep:4,isNew:true,pp:["P2","P1","P9"],vpt:["T1","T5"],vph:"Back-office AI 10x piu veloce al 50% del costo del personale",prb:"Back-office ops lento: order entry, quoting, portal updates ancora manuali",kpi:"10x velocita; <50% costo; $27M General Catalyst",web:"pallet.com"},
+{name:"Burt",city:"New York",geo:"Nord America",founded:2022,funding:5,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"SaaS",brd:2,dep:4,isNew:false,pp:["P1","P9"],vpt:["T1","T2"],vph:"AI teammates che automatizzano email e TMS update senza cambiare workflow",prb:"Operatori passano la maggior parte del tempo su task ripetitivi a basso valore",kpi:"YC S23 backed",web:"burt.ai"},
+{name:"ForwardFlow",city:"Austin",geo:"Nord America",founded:2021,funding:4,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:2,dep:4,isNew:false,pp:["P1","P8","P9"],vpt:["T1","T2"],vph:"AI automation per eccezioni e comunicazioni — meno fuochi piu controllo",prb:"Team ops forwarder passano ore a gestire eccezioni e comunicazioni ripetitive",kpi:"Early stage",web:"forwardflow.ai"},
+{name:"Leverage",city:"Nashville",geo:"Nord America",founded:2022,funding:6,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"SaaS",brd:2,dep:3,isNew:false,pp:["P1","P9"],vpt:["T1","T2"],vph:"AI automation backoffice per broker USA",prb:"Broker USA gestiscono backoffice manualmente su sistemi frammentati",kpi:"Early stage",web:"leverage.ai"},
+{name:"Wenda",city:"Parigi",geo:"Europa/UK/ISR",founded:2020,funding:5,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"SaaS",brd:2,dep:4,isNew:false,pp:["P1","P4"],vpt:["T1","T4"],vph:"AI per email e quoting nei team operations dei forwarder europei",prb:"Team ops forwarder EU passano il 60%+ del tempo su email ripetitive",kpi:"n.d.",web:"wenda.io"},
+{name:"Wisor AI",city:"Tel Aviv",geo:"Europa/UK/ISR",founded:2021,funding:8,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"SaaS",brd:3,dep:4,isNew:false,pp:["P4","P1"],vpt:["T1","T4"],vph:"Rate quoting automatizzato — dalla RFQ alla risposta in secondi",prb:"Il quoting manuale richiede ore di email back-and-forth con carrier",kpi:"Quoting time -90%",web:"wisor.ai"},
+{name:"Virtualworkforce.ai",city:"Londra",geo:"Europa/UK/ISR",founded:2020,funding:3,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"SaaS",brd:2,dep:4,isNew:false,pp:["P1","P9"],vpt:["T1","T2"],vph:"AI coworker per broker EU — scala senza assumere",prb:"Broker EU non riescono a scalare senza assumere",kpi:"Early stage EU",web:"virtualworkforce.ai"},
+{name:"Reason",city:"San Francisco",geo:"Nord America",founded:2021,funding:5,nd:false,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:2,dep:4,isNew:false,pp:["P2","P9"],vpt:["T2","T5"],vph:"Document automation usage-based — pricing per documento ROI immediato",prb:"Forwarder fanno data entry manuale per ogni documento",kpi:"Pricing per doc processato",web:"reasontech.ai"},
+{name:"Rippey AI",city:"San Francisco",geo:"Nord America",founded:2018,funding:10,nd:false,seg:"Multi-segmento",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"Usage-based",brd:3,dep:4,isNew:false,pp:["P1","P8","P9"],vpt:["T1","T2"],vph:"AI conversazionale per automazione logistics — eccezioni e NLP",prb:"Gestione eccezioni e customer service richiede troppe risorse umane",kpi:"$10M raccolti",web:"rippey.ai"},
+{name:"Sedna",city:"Londra",geo:"Europa/UK/ISR",founded:2017,funding:46,nd:false,seg:"Multi-segmento",prod:"AI Agents",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:2,dep:3,isNew:false,pp:["P1"],vpt:["T1"],vph:"La inbox intelligente per team shipping — taglia email del 65%",prb:"Team shipping ricevono migliaia di email operative/giorno",kpi:"Email volume -65%; $46M",web:"sedna.ai"},
+{name:"Parade",city:"San Diego",geo:"Nord America",founded:2017,funding:35,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:3,dep:3,isNew:false,pp:["P10","P9"],vpt:["T1","T2"],vph:"Capacity management AI — trova il carrier giusto senza telefonate manuali",prb:"Broker perdono ore ogni giorno a chiamare carrier per trovare capacita",kpi:"Carrier sourcing -70% tempo",web:"parade.ai"},
+{name:"Greenscreens.ai",city:"Chicago",geo:"Nord America",founded:2019,funding:17,nd:false,seg:"Forwarder/Broker",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"Usage-based",brd:2,dep:4,isNew:false,pp:["P4"],vpt:["T4"],vph:"Predictive pricing AI — il rate ottimale prima di quotare",prb:"Broker prezzano con dati storici statici perdendo margine",kpi:"Win rate broker +15-25%",web:"greenscreens.ai"},
+{name:"Nash AI",city:"San Francisco",geo:"Nord America",founded:2022,funding:8,nd:false,seg:"Carrier",prod:"AI Agents",ai:"alto",ain:3,gtm:"Self-serve",cust:"SMB",era:"2020+",model:"Usage-based",brd:2,dep:3,isNew:false,pp:["P1","P10"],vpt:["T1"],vph:"AI dispatch assistant per carrier FTL/LTL — automatizza comunicazione",prb:"Carrier SMB non hanno dispatcher dedicati",kpi:"Early stage carrier-side",web:"nash.ai"},
+{name:"Portchain",city:"Copenhagen",geo:"Europa/UK/ISR",founded:2019,funding:15,nd:false,seg:"Carrier",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"SaaS",brd:2,dep:4,isNew:false,pp:["P8","P10"],vpt:["T3"],vph:"AI per port scheduling — ottimizza berth planning e riduce port stay del 15%",prb:"Shipping line perdono milioni in inefficienze di port scheduling",kpi:"Port stay -15%",web:"portchain.com"},
+{name:"Lanesurf",city:"San Francisco",geo:"Nord America",founded:2024,funding:2,nd:false,seg:"Forwarder/Broker",prod:"Voice AI",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:2,dep:4,isNew:true,pp:["P4","P1"],vpt:["T1","T4"],vph:"Voice AI self-improving che negozia rate con carrier in parallelo",prb:"Broker chiamano carrier uno alla volta impossibile fare chiamate in parallelo",kpi:"YC W25; self-improving; chiamate parallele illimitate",web:"lanesurf.com"},
+{name:"FleetWorks",city:"San Francisco",geo:"Nord America",founded:2024,funding:3,nd:false,seg:"Carrier",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:2,dep:4,isNew:true,pp:["P10","P1"],vpt:["T1"],vph:"AI marketplace da $1T — matching truck-carico istantaneo",prb:"Il matching truck-carico e lento manuale e frammentato nonostante muova $1T/anno",kpi:"YC W25; matching istantaneo",web:"fleetworks.ai"},
+{name:"Raft",city:"Londra/NYC",geo:"Europa/UK/ISR",founded:2018,funding:30,nd:false,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:3,dep:5,isNew:false,pp:["P2","P5","P9"],vpt:["T2","T5"],vph:"Scala con la tecnologia non con il personale",prb:"Forwarder non possono scalare senza assumere: ogni spedizione richiede data entry invoice customs",kpi:"93% efficiency; 1k ore/mese; 300k shipment/mese",web:"raft.ai"},
+{name:"Klippa",city:"Amsterdam",geo:"Europa/UK/ISR",founded:2015,funding:10,nd:false,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"alto",ain:3,gtm:"Partner",cust:"Mid-market",era:"2015-2019",model:"Usage-based",brd:2,dep:4,isNew:false,pp:["P2","P5"],vpt:["T5"],vph:"OCR + AI per automatizzare fatture e doc logistici — zero data entry",prb:"Finance team processano migliaia di fatture manualmente con alto tasso errore",kpi:"Processing fatture -80%",web:"klippa.com"},
+{name:"Freightmate AI",city:"Melbourne",geo:"APAC/India",founded:2022,funding:3,nd:false,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"alto",ain:3,gtm:"Self-serve",cust:"SMB",era:"2020+",model:"SaaS",brd:2,dep:4,isNew:false,pp:["P2","P9"],vpt:["T2","T5"],vph:"Plug-and-play doc automation SMB — operativo in 30 minuti nessuna fee",prb:"Broker SMB non possono permettersi soluzioni enterprise con fee alte",kpi:"Self-serve onboarding <30 min",web:"freightmate.ai"},
+{name:"Reform",city:"Londra",geo:"Europa/UK/ISR",founded:2022,funding:4,nd:false,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"alto",ain:3,gtm:"Self-serve",cust:"SMB",era:"2020+",model:"SaaS",brd:2,dep:4,isNew:false,pp:["P2"],vpt:["T5"],vph:"Doc automation self-serve per SMB EU — operativo in ore non settimane",prb:"Broker SMB EU fanno data entry manuale. Nessun budget IT per soluzioni enterprise",kpi:"Onboarding <1 giorno",web:"reform.dev"},
+{name:"WaveBL",city:"Tel Aviv",geo:"Europa/UK/ISR",founded:2019,funding:20,nd:false,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"medio",ain:2,gtm:"Partner",cust:"Mid-market",era:"2015-2019",model:"Usage-based",brd:1,dep:3,isNew:false,pp:["P2"],vpt:["T5"],vph:"eBL elettronico — elimina il Bill of Lading cartaceo",prb:"Il BoL cartaceo causa ritardi rischi di frode e costi di spedizione fisica",kpi:"Rilevanza sistemica ocean trade",web:"wavebl.com"},
+{name:"Cozentus",city:"Bengaluru",geo:"APAC/India",founded:2011,funding:null,nd:true,seg:"Forwarder/Broker",prod:"Doc Automation",ai:"medio",ain:2,gtm:"Partner",cust:"Enterprise",era:"pre-2015",model:"Enterprise",brd:3,dep:3,isNew:false,pp:["P2","P7"],vpt:["T5"],vph:"IT services + doc automation per freight enterprise via consulting",prb:"Forwarder enterprise hanno workflow documentali complessi non standardizzati",kpi:"Revenue $10-50M",web:"cozentus.com"},
+{name:"IntelliChief",city:"Tampa",geo:"Nord America",founded:2004,funding:null,nd:true,seg:"Shipper/Enterprise",prod:"Doc Automation",ai:"basso",ain:1,gtm:"Partner",cust:"Enterprise",era:"pre-2015",model:"Enterprise",brd:2,dep:2,isNew:false,pp:["P2","P7"],vpt:["T5"],vph:"ECM e document management per shipper enterprise — integrazione SAP/Oracle",prb:"Shipper enterprise gestiscono enormi volumi di documenti cartacei con sistemi legacy",kpi:"Legacy player stabile",web:"intellichief.com"},
+{name:"Loop",city:"San Francisco",geo:"Nord America",founded:2018,funding:65,nd:false,seg:"3PL/4PL",prod:"Invoice Audit",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"Usage-based",brd:3,dep:4,isNew:false,pp:["P5"],vpt:["T8"],vph:"Freight audit AI — recupera automaticamente i soldi persi su ogni fattura",prb:"Aziende perdono il 2-3% del budget freight in overcharge non rilevati",kpi:"Media 2-3% freight spend recuperato; $65M",web:"loopfreight.com"},
+{name:"Lighthouz AI",city:"Atlanta",geo:"Nord America",founded:2023,funding:3,nd:false,seg:"Forwarder/Broker",prod:"Invoice Audit",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:2,dep:4,isNew:true,pp:["P5"],vpt:["T8"],vph:"AP/AR automation AI per broker — fatture 36% piu veloci e pagamenti 5 giorni prima",prb:"Freight broker gestiscono manualmente AP AR e dispute invoice",kpi:"Invoice 36% piu veloci; pag. 5gg prima; -40% costi",web:"lighthouz.ai"},
+{name:"Nuvocargo",city:"New York",geo:"Nord America",founded:2019,funding:75,nd:false,seg:"Shipper/Enterprise",prod:"TMS AI",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"Usage-based",brd:5,dep:4,isNew:false,pp:["P7","P4","P5","P9"],vpt:["T2","T4"],vph:"L'unico TMS AI-native Nord America — 7-20% riduzione spesa freight garantita",prb:"Shipper Nord America gestiscono freight con 10+ tool frammentati",kpi:"7-20% freight spend reduction; 100k+ loads; Fast Company #1 Logistics",web:"nuvocargo.com"},
+{name:"Shipsy",city:"Gurugram",geo:"APAC/India",founded:2017,funding:25,nd:false,seg:"Multi-segmento",prod:"TMS AI",ai:"medio",ain:2,gtm:"Partner",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:4,dep:3,isNew:false,pp:["P7","P3","P8"],vpt:["T3"],vph:"System of Action — TMS + WMS AI-native che decide e agisce non solo registra",prb:"TMS legacy mostrano dati ma non eseguono decisioni",kpi:"275+ enterprise; 30+ paesi; Gartner Niche Player TMS",web:"shipsy.ai"},
+{name:"Shipwell",city:"Austin",geo:"Nord America",founded:2016,funding:50,nd:false,seg:"Multi-segmento",prod:"TMS AI",ai:"medio",ain:2,gtm:"Partner",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:4,dep:3,isNew:false,pp:["P7","P3"],vpt:["T3"],vph:"TMS cloud-native mid-market — visibilita procurement e TMS unificati",prb:"Mid-market shipper usano spreadsheet ed email o TMS legacy rigidi",kpi:"Gartner Challenger TMS 2024; $50M",web:"shipwell.com"},
+{name:"Pando",city:"Mumbai/Menlo Park",geo:"APAC/India",founded:2018,funding:30,nd:false,seg:"Shipper/Enterprise",prod:"TMS AI",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"SaaS",brd:4,dep:3,isNew:false,pp:["P7","P5","P3"],vpt:["T3","T8"],vph:"Freight orchestration platform — TMS + audit + visibility in una suite",prb:"Shipper enterprise gestiscono freight procurement e audit su sistemi separati",kpi:"$30M raccolti",web:"pando.ai"},
+{name:"FTM.cloud",city:"Europa",geo:"Europa/UK/ISR",founded:2019,funding:null,nd:true,seg:"Forwarder/Broker",prod:"TMS AI",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:3,dep:3,isNew:false,pp:["P7"],vpt:["T3"],vph:"TMS cloud nativo per forwarder europei — moderno agile senza legacy",prb:"Forwarder EU usano TMS legacy costosi e rigidi",kpi:"n.d.",web:"ftm.cloud"},
+{name:"Neurored",city:"Madrid",geo:"Europa/UK/ISR",founded:2013,funding:null,nd:true,seg:"Shipper/Enterprise",prod:"TMS AI",ai:"medio",ain:2,gtm:"Partner",cust:"Enterprise",era:"pre-2015",model:"Enterprise",brd:3,dep:3,isNew:false,pp:["P7","P8"],vpt:["T3"],vph:"TMS su Salesforce — il TMS per chi ha gia Salesforce al centro",prb:"Shipper enterprise EU con Salesforce hanno TMS separati senza integrazione",kpi:"Salesforce AppExchange partner",web:"neurored.com"},
+{name:"project44",city:"Chicago",geo:"Nord America",founded:2014,funding:912,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"Enterprise",brd:5,dep:3,isNew:false,pp:["P3","P7","P8"],vpt:["T3"],vph:"Advanced Visibility Platform — tracking multimodale + Intelligent TMS",prb:"Shipper perdono visibilita appena la merce lascia il magazzino",kpi:"$912M; 1300+ carrier integrati; Fortune 500",web:"project44.com"},
+{name:"FourKites",city:"Chicago",geo:"Nord America",founded:2014,funding:200,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"Enterprise",brd:5,dep:3,isNew:false,pp:["P3","P8"],vpt:["T3"],vph:"Real-time visibility + predictive ETA — il network tracking piu grande",prb:"Shipper non sanno dove e la merce in transito e reagiscono alle eccezioni",kpi:"$200M; 1200+ clienti enterprise",web:"fourkites.com"},
+{name:"Altana",city:"New York",geo:"Nord America",founded:2018,funding:200,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"Enterprise",brd:4,dep:4,isNew:false,pp:["P6","P3","P8"],vpt:["T3","T6"],vph:"La mappa AI della supply chain globale — multi-tier compliance e rischio geopolitico",prb:"Aziende non conoscono i supplier di 3-4 livello ne rispettano normative",kpi:"Unicorn $1B; clienti US Customs DoD Maersk; 2.8B shipment",web:"altana.ai"},
+{name:"Shippeo",city:"Parigi",geo:"Europa/UK/ISR",founded:2014,funding:90,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"pre-2015",model:"SaaS",brd:4,dep:3,isNew:false,pp:["P3","P8"],vpt:["T3"],vph:"Real-time visibility leader EU — predictive ETA e customer notification automatizzate",prb:"Shipper europei non hanno visibilita real-time e reagiscono ai ritardi",kpi:"$90M; leader EU",web:"shippeo.com"},
+{name:"GoComet",city:"Bengaluru",geo:"APAC/India",founded:2017,funding:15,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"medio",ain:2,gtm:"Self-serve",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:3,dep:3,isNew:false,pp:["P3","P4","P5"],vpt:["T3","T4"],vph:"Visibility + freight procurement AI per shipper mid-market — $26B merci gestite",prb:"Shipper mid-market non hanno visibility rate comparison e invoice reconciliation integrati",kpi:"$26.56B merci; 250+ clienti; 35 paesi",web:"gocomet.com"},
+{name:"Tive",city:"Boston",geo:"Nord America",founded:2015,funding:54,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"2015-2019",model:"SaaS",brd:2,dep:3,isNew:false,pp:["P3","P8"],vpt:["T3"],vph:"IoT tracking per spedizioni sensibili — temperatura umidita shock 24/7",prb:"Shipper di pharma food e high-value goods perdono prodotto senza saperlo",kpi:"900+ clienti; $54M",web:"tive.com"},
+{name:"Logward",city:"Amburgo",geo:"Europa/UK/ISR",founded:2020,funding:20,nd:false,seg:"Shipper/Enterprise",prod:"Visibility",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"SaaS",brd:3,dep:3,isNew:false,pp:["P3","P4"],vpt:["T3","T4"],vph:"Logistics procurement no-code EU — procurement rate e visibilita integrati",prb:"Shipper mid-market EU gestiscono procurement e tracking su tool separati",kpi:"$20M raccolti",web:"logward.com"},
+{name:"Beacon",city:"Londra",geo:"Europa/UK/ISR",founded:2017,funding:15,nd:false,seg:"Forwarder/Broker",prod:"Visibility",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:3,dep:2,isNew:false,pp:["P3","P8"],vpt:["T3"],vph:"Visibility + analytics per forwarder — dashboard che riduce tracking manuale",prb:"Forwarder non hanno visibilita real-time e gestiscono status update manualmente",kpi:"$15M raccolti",web:"beacon.io"},
+{name:"Flexport",city:"San Francisco",geo:"Nord America",founded:2013,funding:2500,nd:false,seg:"Multi-segmento",prod:"Digital Freight",ai:"medio",ain:2,gtm:"Direct enterprise",cust:"Enterprise",era:"pre-2015",model:"Enterprise",brd:5,dep:2,isNew:false,pp:["P3","P7","P10"],vpt:["T7"],vph:"Il forwarder digitale globale — SKU-level visibility da PO a delivery in 112 paesi",prb:"Supply chain globali sono opache e frammentate tra decine di fornitori",kpi:"$2.5B; 40k+ clienti; $19B merci processate",web:"flexport.com"},
+{name:"Freightos",city:"Gerusalemme",geo:"Europa/UK/ISR",founded:2012,funding:115,nd:false,seg:"Forwarder/Broker",prod:"Digital Freight",ai:"basso",ain:1,gtm:"Marketplace",cust:"Mid-market",era:"pre-2015",model:"Marketplace",brd:4,dep:2,isNew:false,pp:["P4","P10"],vpt:["T7","T4"],vph:"Marketplace globale — confronta e prenota da 30+ forwarder in secondi",prb:"Importers non possono confrontare rate di piu forwarder. Processo opaco e lento",kpi:"$1.25B GBV; +31% YoY revenue",web:"freightos.com"},
+{name:"Trans.eu",city:"Wroclaw",geo:"Europa/UK/ISR",founded:2004,funding:null,nd:true,seg:"Carrier",prod:"Digital Freight",ai:"basso",ain:1,gtm:"Marketplace",cust:"SMB",era:"pre-2015",model:"SaaS",brd:3,dep:2,isNew:false,pp:["P10","P4"],vpt:["T7"],vph:"Freight exchange per carrier SMB europei — il marketplace road per CEE",prb:"Carrier stradali SMB in Europa Est non hanno accesso a mercato digitale",kpi:"Revenue $10-50M; storico dal 2004",web:"trans.eu"},
+{name:"Kontainers",city:"Londra",geo:"Europa/UK/ISR",founded:2014,funding:12,nd:false,seg:"Forwarder/Broker",prod:"Digital Freight",ai:"basso",ain:1,gtm:"Direct enterprise",cust:"Mid-market",era:"pre-2015",model:"SaaS",brd:3,dep:2,isNew:false,pp:["P10","P4"],vpt:["T7"],vph:"White-label digital booking engine — offri booking online senza costruire la tecnologia",prb:"Forwarder non hanno risorse per costruire un booking engine digitale",kpi:"Acquisita da Descartes",web:"kontainers.com"},
+{name:"Cogoport",city:"Mumbai",geo:"APAC/India",founded:2017,funding:40,nd:false,seg:"Shipper/Enterprise",prod:"Digital Freight",ai:"medio",ain:2,gtm:"Marketplace",cust:"Mid-market",era:"2015-2019",model:"Marketplace",brd:4,dep:2,isNew:false,pp:["P10","P4"],vpt:["T7"],vph:"Global trade platform APAC — booking ocean e air con confronto rate e visibilita",prb:"Shipper APAC non hanno marketplace digitale con pricing trasparente",kpi:"$40M; $26B merci",web:"cogoport.com"},
+{name:"Shippio",city:"Tokyo",geo:"APAC/India",founded:2016,funding:35,nd:false,seg:"Forwarder/Broker",prod:"Digital Freight",ai:"basso",ain:1,gtm:"Direct enterprise",cust:"Mid-market",era:"2015-2019",model:"SaaS",brd:3,dep:2,isNew:false,pp:["P10","P3"],vpt:["T7"],vph:"Digital forwarder per il mercato giapponese — cross-border semplificato",prb:"Il mercato logistico giapponese e tradizionale e poco digitalizzato",kpi:"$35M; unico player JP-focused",web:"shippio.jp"},
+{name:"Mandel",city:"San Francisco",geo:"Nord America",founded:2024,funding:2,nd:false,seg:"Shipper/Enterprise",prod:"AI Agents",ai:"alto",ain:3,gtm:"Direct enterprise",cust:"Mid-market",era:"2020+",model:"Usage-based",brd:2,dep:3,isNew:true,pp:["P2","P1","P8"],vpt:["T1","T5"],vph:"AI coordinator — legge ogni email supplier e rileva disruption prima che costino",prb:"Procurement team passa il 70% del tempo su email supplier e spreadsheet",kpi:"YC W25; 70% tempo procurement liberato",web:"mandel.ai"},
+{name:"Debales AI",city:"Bengaluru",geo:"APAC/India",founded:2023,funding:2,nd:false,seg:"Multi-segmento",prod:"AI Agents",ai:"alto",ain:3,gtm:"Self-serve",cust:"SMB",era:"2020+",model:"Usage-based",brd:2,dep:3,isNew:false,pp:["P1","P9"],vpt:["T1","T2"],vph:"AI agents per logistics SMB in APAC — automazione accessibile",prb:"SMB logistici in APAC non hanno accesso a soluzioni AI per i costi elevati",kpi:"Early stage",web:"debales.ai"},
+];
+const PPS=["P1","P2","P3","P4","P5","P6","P7","P8","P9","P10"];
+COS.forEach(c=>{c.vp_count=c.pp.length;c.vp_main=c.vpt[0]||"T1";PPS.forEach(p=>{c["_"+p.toLowerCase()]=c.pp.includes(p)?1:0;});});
+const PLBL={P1:"Comunicazione manuale",P2:"Elaborazione documenti",P3:"Visibilita real-time",P4:"Quoting e pricing",P5:"Invoice audit",P6:"Compliance multi-tier",P7:"TMS legacy",P8:"Eccezioni reattive",P9:"Scaling ops",P10:"Carrier matching"};
+const PGAP={P1:"Carrier-side e shipper enterprise quasi vuoti",P2:"SMB EU e customs corridoi emergenti",P3:"Visibility per 3PL e carrier assente",P4:"Pricing AI per ocean/air inesistente",P5:"Invoice audit lato forwarder = WHITE SPACE",P6:"Compliance mid-market non servita",P7:"TMS AI per carrier e 3PL globali",P8:"Exception mgmt proattivo mid-market",P9:"Self-serve SMB ancora pochissimi",P10:"Marketplace carrier-side AI inesistente"};
+const VPT={T1:{l:"AI Worker / AI Employee",c:"#38bdf8",d:"L'AI non e uno strumento ma un collega digitale che esegue il lavoro."},T2:{l:"Scala senza assumere",c:"#34d399",d:"Fai 10x piu lavoro con lo stesso team."},T3:{l:"Visibilita + Proattivita",c:"#a78bfa",d:"Da sapere dove e la merce a sapere cosa fara prima che accada."},T4:{l:"Pricing Intelligence",c:"#fbbf24",d:"AI per ottimizzare pricing e quoting. Il rate e il margine."},T5:{l:"Zero Data Entry",c:"#f472b6",d:"Eliminazione data entry manuale. ROI immediato."},T6:{l:"Supply Chain Intelligence",c:"#fb923c",d:"Visibilita multi-tier per compliance ESG tariffe."},T7:{l:"Digital Freight Marketplace",c:"#e2e8f0",d:"Digitizza confronto rate e prenotazione."},T8:{l:"Freight Audit & Cost Recovery",c:"#818cf8",d:"ROI direttissimo: recupera 2-3% budget freight perso."}};
+const CLRS={prod:{"AI Agents":"#38bdf8","Doc Automation":"#818cf8","TMS AI":"#fb923c","Visibility":"#34d399","Digital Freight":"#fbbf24","Invoice Audit":"#a78bfa","Voice AI":"#f472b6"},seg:{"Forwarder/Broker":"#38bdf8","Shipper/Enterprise":"#fb923c","Carrier":"#fbbf24","3PL/4PL":"#34d399","Multi-segmento":"#a78bfa"},geo:{"Nord America":"#38bdf8","Europa/UK/ISR":"#34d399","APAC/India":"#fb923c"},cust:{"SMB":"#fbbf24","Mid-market":"#38bdf8","Enterprise":"#a78bfa"},era:{"pre-2015":"#fb923c","2015-2019":"#818cf8","2020+":"#38bdf8"},model:{"SaaS":"#38bdf8","Usage-based":"#34d399","Enterprise":"#a78bfa","Marketplace":"#fbbf24"},ai:{"alto":"#34d399","medio":"#fbbf24","basso":"#fb923c"},vp_main:{"T1":"#38bdf8","T2":"#34d399","T3":"#a78bfa","T4":"#fbbf24","T5":"#f472b6","T6":"#fb923c","T7":"#e2e8f0","T8":"#818cf8"}};
+const AXCFG={
+  ain:{l:"AI Intensity",t:[1,2,3],tf:v=>["","Basso","Medio","Alto"][v],d:true,fn:d=>d.ain},
+  founded:{l:"Anno Fondazione",t:[2004,2008,2012,2016,2020,2024],tf:v=>v,d:false,fn:d=>d.founded},
+  funding:{l:"Funding ($M)",t:[1,5,10,50,200,1000],tf:v=>v>=1000?"$"+v/1000+"B":"$"+v+"M",d:false,lg:true,fn:d=>d.funding||0.5},
+  brd:{l:"Ampiezza Prodotto",t:[1,2,3,4,5],tf:v=>v,d:true,fn:d=>d.brd},
+  dep:{l:"Profondita Automazione",t:[1,2,3,4,5],tf:v=>v,d:true,fn:d=>d.dep},
+  vp_count:{l:"N. Pain Points attaccati",t:[1,2,3,4],tf:v=>v,d:true,fn:d=>d.vp_count},
+  p1:{l:"P1: Comunicazione manuale",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p1},
+  p2:{l:"P2: Doc Automation",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p2},
+  p3:{l:"P3: Visibilita",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p3},
+  p4:{l:"P4: Pricing/Quoting",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p4},
+  p5:{l:"P5: Invoice Audit",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p5},
+  p6:{l:"P6: Compliance",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p6},
+  p7:{l:"P7: TMS Legacy",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p7},
+  p8:{l:"P8: Eccezioni",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p8},
+  p9:{l:"P9: Scaling Ops",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p9},
+  p10:{l:"P10: Carrier Match",t:[0,1],tf:v=>v?"Attacca":"Non attacca",d:true,fn:d=>d._p10},
+};
+let VIEW="bubble",FILT={era:new Set(),cust:new Set(),ai:new Set(),geo:new Set(),pain:new Set()},SEARCH="",HL=null,SIM=null;
+const szSc=d3.scaleSqrt().domain([0,2500]).range([5,40]);
+function getSz(d,sk){if(sk==="flat")return 11;if(sk==="vp_count")return 5+d.vp_count*3.5;return szSc(d.funding||1);}
+function getCol(d,ck){const m=CLRS[ck]||CLRS.prod;return m[d[ck]]||m[d.prod]||"#4a6080";}
+function getFilt(){return COS.filter(d=>{if(FILT.era.size&&!FILT.era.has(d.era))return false;if(FILT.cust.size&&!FILT.cust.has(d.cust))return false;if(FILT.ai.size&&!FILT.ai.has(d.ai))return false;if(FILT.geo.size&&!FILT.geo.has(d.geo))return false;if(FILT.pain.size&&![...FILT.pain].every(p=>d.pp.includes(p)))return false;if(SEARCH&&!d.name.toLowerCase().includes(SEARCH.toLowerCase()))return false;return true;});}
+// Stars
+function initStars(){const c=document.getElementById("stars"),ctx=c.getContext("2d");function dr(){c.width=c.offsetWidth;c.height=c.offsetHeight;const n=Math.floor(c.width*c.height/4500);for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.1,0,Math.PI*2);ctx.fillStyle=`rgba(${Math.random()>.7?"56,189,248":"200,220,255"},${Math.random()*.45+.08})`;ctx.fill();}}dr();window.addEventListener("resize",dr);}
+// Pills
+function buildPills(){
+  const def=[{id:"era-pills",k:"era",v:["pre-2015","2015-2019","2020+"],c:{"pre-2015":"#fb923c","2015-2019":"#818cf8","2020+":"#38bdf8"}},{id:"cust-pills",k:"cust",v:["SMB","Mid-market","Enterprise"],c:{"SMB":"#fbbf24","Mid-market":"#38bdf8","Enterprise":"#a78bfa"}},{id:"ai-pills",k:"ai",v:["alto","medio","basso"],c:{"alto":"#34d399","medio":"#fbbf24","basso":"#fb923c"}},{id:"geo-pills",k:"geo",v:["Nord America","Europa/UK/ISR","APAC/India"],c:{"Nord America":"#38bdf8","Europa/UK/ISR":"#34d399","APAC/India":"#fb923c"}}];
+  def.forEach(({id,k,v,c})=>{const el=document.getElementById(id);v.forEach(val=>{const p=document.createElement("div");p.className="pill";p.textContent=val;p.onclick=()=>{if(FILT[k].has(val)){FILT[k].delete(val);p.classList.remove("active");p.style.background="";p.style.color="";}else{FILT[k].add(val);p.classList.add("active");p.style.background=c[val];p.style.color="#000";p.style.borderColor=c[val];}refresh();};el.appendChild(p);});});
+  const pp=document.getElementById("pain-pills");PPS.forEach(pid=>{const p=document.createElement("div");p.className="pill";p.textContent=pid;p.title=PLBL[pid];p.onclick=()=>{if(FILT.pain.has(pid)){FILT.pain.delete(pid);p.classList.remove("active");p.style.background="";p.style.color="";}else{FILT.pain.add(pid);p.classList.add("active");p.style.background="#fb923c";p.style.color="#000";}refresh();};pp.appendChild(p);});
+}
+function onSearch(v){SEARCH=v;refresh();}
+// View
+function setView(v){VIEW=v;["bubble","galaxy","pain"].forEach(x=>{document.getElementById("vt-"+x).classList.toggle("active",x===v);document.getElementById(x==="bubble"?"bctrls":x==="galaxy"?"gctrls":"pctrls").style.display=x===v?"flex":"none";});document.getElementById("viz").style.display=v==="pain"?"none":"block";document.getElementById("pmap").style.display=v==="pain"?"block":"none";if(SIM){SIM.stop();SIM=null;}refresh();}
+function refresh(){if(VIEW==="bubble")renderBubble();else if(VIEW==="galaxy")renderGalaxy();else renderPainMap();}
+// Tooltip
+const TT=document.getElementById("tt");
+function showTT(ev,d){TT.innerHTML=`<div class="ttn">${d.name}${d.isNew?" ★":""}</div><div class="ttvp">"${d.vph}"</div><div class="ttr"><span class="ttk">Prodotto</span><span class="ttv">${d.prod}</span></div><div class="ttr"><span class="ttk">Funding</span><span class="ttv">${d.nd?"n.d.":"$"+d.funding+"M"}</span></div><div class="ttr"><span class="ttk">AI</span><span class="ttv">${d.ai}</span></div><div class="ttr"><span class="ttk">Pain Pts</span><span class="ttv">${d.pp.join(", ")}</span></div>`;TT.classList.add("show");const vw=window.innerWidth,vh=window.innerHeight;let x=ev.clientX+14,y=ev.clientY-10;if(x+280>vw)x=ev.clientX-290;if(y+180>vh)y=vh-190;TT.style.left=Math.max(0,x)+"px";TT.style.top=Math.max(0,y)+"px";}
+function hideTT(){TT.classList.remove("show");}
+// Detail
+function showDetail(d){document.getElementById("dempty").style.display="none";const el=document.getElementById("dco");el.style.display="block";const pc=CLRS.prod[d.prod]||"#4a6080";const ac={alto:"#34d399",medio:"#fbbf24",basso:"#fb923c"}[d.ai]||"#4a6080";el.innerHTML=`<div class="dn">${d.name}${d.isNew?" <span style='color:#fbbf24;font-size:10px'>★ NEW</span>":""}</div><div class="ds">${d.city} · ${d.founded}</div><span class="dbadge" style="background:${pc}22;color:${pc};border:1px solid ${pc}44">${d.prod}</span><span class="dbadge" style="background:${ac}22;color:${ac};border:1px solid ${ac}44">AI: ${d.ai}</span><div class="dsec"><div class="dsect">VALUE PROPOSITION</div><div class="dvp">"${d.vph}"</div></div><div class="dsec"><div class="dsect">PROBLEMA RISOLTO</div><div class="dprb">${d.prb}</div></div><div class="dsec"><div class="dsect">METRICA CHIAVE</div><div class="dkpi">${d.kpi}</div></div><div class="dsec"><div class="dsect">PAIN POINTS ATTACCATI</div><div class="ptags">${d.pp.map(p=>`<div class="ptag" title="${PLBL[p]||p}">${p}: ${PLBL[p]||p}</div>`).join("")}</div></div><div class="dsec"><div class="dsect">TEMI VP</div><div class="ptags">${d.vpt.map(t=>`<div class="ptag" style="background:${VPT[t]?.c||"#38bdf8"}22;color:${VPT[t]?.c||"#38bdf8"};border-color:${VPT[t]?.c||"#38bdf8"}44">${t}: ${VPT[t]?.l||t}</div>`).join("")}</div></div><div class="dsec"><div class="dsect">PARAMETRI</div><div class="br"><span class="bl">Ampiezza</span><div class="bt"><div class="bf" style="width:${d.brd/5*100}%;background:${pc}"></div></div><span style="font-size:10px;color:var(--muted)">${d.brd}/5</span></div><div class="br"><span class="bl">Profondi ta</span><div class="bt"><div class="bf" style="width:${d.dep/5*100}%;background:${pc}"></div></div><span style="font-size:10px;color:var(--muted)">${d.dep}/5</span></div><div class="br"><span class="bl">AI Intensity</span><div class="bt"><div class="bf" style="width:${d.ain/3*100}%;background:${ac}"></div></div><span style="font-size:10px;color:var(--muted)">${d.ain}/3</span></div></div><div class="dsec"><div class="dsect">INFO</div>${[["Segmento",d.seg],["Cliente",d.cust],["GTM",d.gtm],["Revenue",d.model],["Era",d.era],["Funding",d.nd?"n.d.":"$"+d.funding+"M"],["Revenue Band",d.rev]].map(([k,v])=>`<div class="dr"><span class="dk">${k}</span><span class="dv">${v}</span></div>`).join("")}</div><a class="wlink" href="https://${d.web}" target="_blank">🔗 ${d.web}</a>`;showTab("detail");}
+// Tabs
+function showTab(t){const tabs=["detail","legend","painvp"];document.querySelectorAll(".pt").forEach((el,i)=>el.classList.toggle("active",tabs[i]===t));document.querySelectorAll(".psec").forEach(s=>s.classList.remove("active"));document.getElementById("ps-"+t).classList.add("active");}
+// Legend
+function buildLegend(){const ck=document.getElementById("sc")?.value||"prod";const cm=CLRS[ck]||CLRS.prod;const ct={};COS.forEach(d=>{const v=d[ck]||d.prod;ct[v]=(ct[v]||0)+1;});const LMAP={prod:"TIPO PRODOTTO",seg:"SEGMENTO",geo:"AREA GEO",cust:"CLIENTE TARGET",era:"ERA FONDAZIONE",model:"MODELLO REVENUE",ai:"AI INTENSITY",vp_main:"VP TEMA PRIMARIO"};let h=`<div class="lg"><div class="lgt">${LMAP[ck]||"LEGENDA"}</div>`;Object.entries(cm).forEach(([k,c])=>{if(!ct[k])return;h+=`<div class="li" onclick="hlByVal('${ck}','${k}')"><div class="ld" style="background:${c};box-shadow:0 0 6px ${c}66"></div><span class="lt">${k}</span><span class="lc">${ct[k]}</span></div>`;});h+=`</div><div class="lsep"></div><div class="lg"><div class="lgt">DIMENSIONE = FUNDING</div><div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:8px">${[["<$10M",5],["$100M",14],["$1B+",24]].map(([l,r])=>`<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><div style="width:${r*2}px;height:${r*2}px;border-radius:50%;background:rgba(56,189,248,.25);border:1px solid rgba(56,189,248,.4)"></div><span style="font-size:8px;color:var(--muted);font-family:var(--mono)">${l}</span></div>`).join("")}</div><div style="font-size:9px;color:var(--muted);line-height:1.7">• ★ = aziende nuove trovate<br>• n.d. = funding non dichiarato<br>• Click nodo = pannello dettaglio<br>• Pill in alto = filtro rapido<br>• Click legenda = evidenzia</div></div>`;document.getElementById("leg-content").innerHTML=h;}
+function hlByVal(k,v){const nds=d3.selectAll("g.nd");nds.attr("opacity",d=>(d[k]===v||d.prod===v)?1:.1);}
+function buildPainVP(){let h=`<div class="lg"><div class="lgt">PAIN POINTS — PROBLEMI DI MERCATO</div>`;const pc={};COS.forEach(d=>d.pp.forEach(p=>{pc[p]=(pc[p]||0)+1;}));PPS.forEach(pid=>{h+=`<div class="pcluster"><div class="pcid">${pid} <span style="color:var(--muted);font-weight:400;font-size:9px">— ${pc[pid]||0} player</span></div><div class="pctext">${PLBL[pid]}</div><div class="pcgap">⚠ ${PGAP[pid]}</div></div>`;});h+=`</div><div class="lsep"></div><div class="lg"><div class="lgt">TEMI VALUE PROPOSITION</div>`;Object.entries(VPT).forEach(([tid,th])=>{const cnt=COS.filter(c=>c.vpt.includes(tid)).length;h+=`<div class="vptheme" style="border-left-color:${th.c}"><div class="vptid" style="color:${th.c}">${tid}: ${th.l} <span style="color:var(--muted);font-weight:400;font-size:9px">— ${cnt} player</span></div><div class="vptd">${th.d}</div></div>`;});h+=`</div>`;document.getElementById("pv-content").innerHTML=h;}
+// Jitter cache
+const JC={};function J(n,ax){const k=n+ax;if(!JC[k])JC[k]=(Math.random()-.5)*.38;return JC[k];}
+// SVG setup
+function setupSVG(){const s=d3.select("#viz");s.selectAll("*").remove();const df=s.append("defs");const f=df.append("filter").attr("id","glow").attr("x","-60%").attr("y","-60%").attr("width","220%").attr("height","220%");f.append("feGaussianBlur").attr("stdDeviation","2.5").attr("result","cb");const fm=f.append("feMerge");fm.append("feMergeNode").attr("in","cb");fm.append("feMergeNode").attr("in","SourceGraphic");return s;}
+// BUBBLE
+function renderBubble(){
+  const xk=document.getElementById("sx").value,yk=document.getElementById("sy").value,sk=document.getElementById("ss").value,ck=document.getElementById("sc").value;
+  const data=getFilt();document.getElementById("cnt").textContent=data.length+" aziende";buildLegend();
+  const svgEl=document.getElementById("viz"),W=svgEl.clientWidth,H=svgEl.clientHeight;
+  if(!W||!H)return;
+  const M={t:38,r:18,b:58,l:72},iW=W-M.l-M.r,iH=H-M.t-M.b;
+  const svg=setupSVG();
+  const xCfg=AXCFG[xk],yCfg=AXCFG[yk];
+  const xVals=data.map(xCfg.fn).filter(v=>v!=null&&!isNaN(v)),yVals=data.map(yCfg.fn).filter(v=>v!=null&&!isNaN(v));
+  if(!xVals.length||!yVals.length)return;
+  const xPad=xCfg.d?.5:0,yPad=yCfg.d?.5:0;
+  let xSc,ySc;
+  try{if(xCfg.lg){xSc=d3.scaleLog().domain([Math.max(.1,d3.min(xVals))*.8,d3.max(xVals)*1.4]).range([0,iW]).clamp(true);}else{xSc=d3.scaleLinear().domain([d3.min(xVals)-xPad,d3.max(xVals)+xPad]).range([0,iW]);}}catch{xSc=d3.scaleLinear().domain([0,5]).range([0,iW]);}
+  try{if(yCfg.lg){ySc=d3.scaleLog().domain([Math.max(.1,d3.min(yVals))*.8,d3.max(yVals)*1.4]).range([iH,0]).clamp(true);}else{ySc=d3.scaleLinear().domain([d3.min(yVals)-yPad,d3.max(yVals)+yPad]).range([iH,0]);}}catch{ySc=d3.scaleLinear().domain([0,3]).range([iH,0]);}
+  const g=svg.append("g").attr("transform",`translate(${M.l},${M.t})`);
+  const xAx=d3.axisBottom(xSc).tickValues(xCfg.t.filter(v=>{try{const px=xSc(v);return px>=0&&px<=iW;}catch{return false;}})).tickFormat(xCfg.tf).tickSize(-iH);
+  const yAx=d3.axisLeft(ySc).tickValues(yCfg.t.filter(v=>{try{const py=ySc(v);return py>=0&&py<=iH;}catch{return false;}})).tickFormat(yCfg.tf).tickSize(-iW);
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${iH})`).call(xAx).call(ax=>{ax.selectAll(".tick line").attr("stroke","rgba(96,165,250,0.08)");ax.select(".domain").attr("stroke","rgba(96,165,250,0.15)");});
+  g.append("g").attr("class","axis").call(yAx).call(ax=>{ax.selectAll(".tick line").attr("stroke","rgba(96,165,250,0.08)");ax.select(".domain").attr("stroke","rgba(96,165,250,0.15)");});
+  g.append("text").attr("class","ax-lbl").attr("x",iW/2).attr("y",iH+46).attr("text-anchor","middle").text(xCfg.l);
+  g.append("text").attr("class","ax-lbl").attr("transform","rotate(-90)").attr("x",-iH/2).attr("y",-56).attr("text-anchor","middle").text(yCfg.l);
+  const getX=d=>{let v=xCfg.fn(d);if(v==null||isNaN(v))v=xCfg.d?1:xCfg.lg?.5:0;const j=xCfg.d?J(d.name,"x"):0;try{const r=xSc(v+j);return isNaN(r)?iW/2:Math.max(0,Math.min(iW,r));}catch{return iW/2;}};
+  const getY=d=>{let v=yCfg.fn(d);if(v==null||isNaN(v))v=yCfg.d?1:yCfg.lg?.5:0;const j=yCfg.d?J(d.name,"y"):0;try{const r=ySc(v+j);return isNaN(r)?iH/2:Math.max(0,Math.min(iH,r));}catch{return iH/2;}};
+  const ng=g.selectAll("g.nd").data(data,d=>d.name).join(enter=>{const el=enter.append("g").attr("class","nd").attr("transform",d=>`translate(${getX(d)},${getY(d)})`).attr("opacity",0);el.append("circle").attr("r",d=>getSz(d,sk)+5).attr("fill","none").attr("stroke",d=>getCol(d,ck)).attr("stroke-opacity",.15).attr("stroke-width",1.5);el.append("circle").attr("class","nc").attr("r",d=>getSz(d,sk)).attr("fill",d=>getCol(d,ck)).attr("fill-opacity",.83).attr("filter","url(#glow)").attr("stroke",d=>getCol(d,ck)).attr("stroke-width",1).attr("stroke-opacity",.6);el.filter(d=>d.nd).append("circle").attr("r",d=>getSz(d,sk)*.35).attr("fill","none").attr("stroke","rgba(255,255,255,.4)").attr("stroke-width",1).attr("stroke-dasharray","2,2");el.filter(d=>d.isNew).append("text").attr("class","newpulse").attr("dy",d=>-(getSz(d,sk)+10)).attr("text-anchor","middle").attr("fill","#fbbf24").attr("font-size",10).text("★");el.append("text").attr("dy",d=>-(getSz(d,sk)+4)).attr("text-anchor","middle").attr("fill",d=>getCol(d,ck)).attr("fill-opacity",.9).attr("font-size",d=>d.funding>300?11:d.funding>50?10:9).attr("font-weight",d=>d.funding>200?"600":"400").attr("font-family","DM Sans, sans-serif").text(d=>d.name);el.transition().duration(450).delay((_,i)=>i*8).attr("opacity",1);return el;},upd=>upd.attr("transform",d=>`translate(${getX(d)},${getY(d)})`).attr("opacity",1),exit=>exit.transition().duration(200).attr("opacity",0).remove());
+  ng.style("cursor","pointer").on("mouseenter",(ev,d)=>showTT(ev,d)).on("mousemove",(ev,d)=>showTT(ev,d)).on("mouseleave",hideTT).on("click",(ev,d)=>{if(HL===d.name){HL=null;ng.attr("opacity",1);d3.selectAll(".nc").attr("stroke-width",1);}else{HL=d.name;ng.attr("opacity",n=>n.name===d.name?1:.1);d3.selectAll(".nc").filter(n=>n.name===d.name).attr("stroke-width",2.5);}showDetail(d);});
+  document.getElementById("ibar").textContent=data.length+" aziende · hover = tooltip · click = dettaglio panel · pill = filtro";
+}
+// GALAXY
+function renderGalaxy(){
+  const ck=document.getElementById("gc").value,gck=document.getElementById("gco").value;
+  const data=getFilt();document.getElementById("cnt").textContent=data.length+" aziende";buildLegend();
+  const s=setupSVG(),el=document.getElementById("viz"),W=el.clientWidth,H=el.clientHeight;
+  if(!W||!H)return;
+  const cx=W/2,cy=H/2,keys=[...new Set(data.map(d=>d[ck]||d.seg))];
+  const R=Math.min(W,H)*.3,centers={};
+  keys.forEach((k,i)=>{const a=(i/keys.length)*Math.PI*2-Math.PI/2;centers[k]={x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)};});
+  s.append("circle").attr("cx",cx).attr("cy",cy).attr("r",R).attr("fill","none").attr("stroke","rgba(96,165,250,0.05)").attr("stroke-dasharray","4,8");
+  keys.forEach(k=>{const c=centers[k];s.append("text").attr("class","clbl").attr("x",c.x).attr("y",c.y-R*.26).attr("text-anchor","middle").text(k.toUpperCase());});
+  const nodes=data.map(d=>({...d,x:(centers[d[ck]||d.seg]?.x||cx)+(Math.random()-.5)*60,y:(centers[d[ck]||d.seg]?.y||cy)+(Math.random()-.5)*60}));
+  if(SIM)SIM.stop();
+  SIM=d3.forceSimulation(nodes).force("cluster",alpha=>{SIM.nodes().forEach(d=>{const c=centers[d[ck]||d.seg];if(!c)return;d.vx-=(d.x-c.x)*.1*alpha;d.vy-=(d.y-c.y)*.1*alpha;});}).force("collide",d3.forceCollide(d=>getSz(d,"funding")+4).strength(.8)).force("charge",d3.forceManyBody().strength(-18)).force("center",d3.forceCenter(cx,cy).strength(.02)).alphaDecay(.018);
+  const ng=s.append("g").selectAll("g.gn").data(nodes,d=>d.name).join("g").attr("class","gn").attr("opacity",0);
+  ng.append("circle").attr("r",d=>getSz(d,"funding")+5).attr("fill","none").attr("stroke",d=>getCol(d,gck)).attr("stroke-opacity",.15).attr("stroke-width",1.5);
+  ng.append("circle").attr("class","nc").attr("r",d=>getSz(d,"funding")).attr("fill",d=>getCol(d,gck)).attr("fill-opacity",.83).attr("filter","url(#glow)").attr("stroke",d=>getCol(d,gck)).attr("stroke-width",1).attr("stroke-opacity",.5);
+  ng.filter(d=>d.isNew).append("text").attr("class","newpulse").attr("text-anchor","middle").attr("fill","#fbbf24").attr("font-size",10).text("★");
+  ng.append("text").attr("text-anchor","middle").attr("dy",d=>-(getSz(d,"funding")+4)).attr("fill",d=>getCol(d,gck)).attr("fill-opacity",.85).attr("font-size",d=>d.funding>100?10:9).attr("font-family","DM Sans, sans-serif").text(d=>d.name);
+  ng.transition().duration(400).delay((_,i)=>i*7).attr("opacity",1);
+  ng.style("cursor","pointer").on("mouseenter",(ev,d)=>showTT(ev,d)).on("mousemove",(ev,d)=>showTT(ev,d)).on("mouseleave",hideTT).on("click",(ev,d)=>showDetail(d));
+  ng.call(d3.drag().on("start",(ev,d)=>{if(!ev.active)SIM.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y;}).on("drag",(ev,d)=>{d.fx=ev.x;d.fy=ev.y;}).on("end",(ev,d)=>{if(!ev.active)SIM.alphaTarget(0);d.fx=null;d.fy=null;}));
+  SIM.on("tick",()=>ng.attr("transform",d=>`translate(${d.x},${d.y})`));
+  document.getElementById("ibar").textContent=data.length+" aziende · cluster per "+ck+" · trascina i nodi";
+}
+// PAIN MAP
+function renderPainMap(){
+  const pm=document.getElementById("pmap"),W=pm.clientWidth,H=pm.clientHeight;
+  const s=d3.select("#pmap");s.selectAll("*").remove();
+  if(!W||!H)return;
+  const df=s.append("defs");const f=df.append("filter").attr("id","pg");f.append("feGaussianBlur").attr("stdDeviation","4").attr("result","cb");const fm=f.append("feMerge");fm.append("feMergeNode").attr("in","cb");fm.append("feMergeNode").attr("in","SourceGraphic");
+  const pc={},pco={};PPS.forEach(p=>{pc[p]=0;pco[p]=[];});COS.forEach(d=>d.pp.forEach(p=>{pc[p]++;pco[p].push(d);}));
+  const mx=Math.max(...Object.values(pc));const rSc=d3.scaleSqrt().domain([0,mx]).range([28,82]);
+  const cx=W/2,cy=H/2,OR=Math.min(W,H)*.34;
+  s.append("circle").attr("cx",cx).attr("cy",cy).attr("r",OR).attr("fill","none").attr("stroke","rgba(96,165,250,0.05)").attr("stroke-dasharray","4,8");
+  PPS.forEach((pid,i)=>{
+    const ang=(i/PPS.length)*Math.PI*2-Math.PI/2,x=cx+OR*Math.cos(ang),y=cy+OR*Math.sin(ang),r=rSc(pc[pid]),isGap=pc[pid]<=2;
+    const gg=s.append("g").attr("transform",`translate(${x},${y})`).style("cursor","pointer");
+    gg.append("circle").attr("r",r+8).attr("fill",isGap?"rgba(251,146,60,.05)":"rgba(251,146,60,.08)").attr("stroke","rgba(251,146,60,.2)").attr("stroke-width",1);
+    gg.append("circle").attr("r",r).attr("fill",isGap?"rgba(251,146,60,.15)":"rgba(251,146,60,.2)").attr("stroke",isGap?"rgba(251,146,60,.9)":"rgba(251,146,60,.5)").attr("stroke-width",isGap?2:1.5).attr("filter","url(#pg)");
+    gg.append("text").attr("text-anchor","middle").attr("dy","-3").attr("fill","#fb923c").attr("font-family","Space Mono,monospace").attr("font-size",r>60?13:10).attr("font-weight","700").text(pid);
+    gg.append("text").attr("text-anchor","middle").attr("dy","12").attr("fill","rgba(251,146,60,.7)").attr("font-family","Space Mono,monospace").attr("font-size",9).text(pc[pid]+" player");
+    if(isGap)gg.append("text").attr("text-anchor","middle").attr("dy","26").attr("fill","#fbbf24").attr("font-family","Space Mono,monospace").attr("font-size",8).text("⚠ GAP");
+    pco[pid].slice(0,8).forEach((co,j)=>{const ca=(j/Math.min(pco[pid].length,8))*Math.PI*2,cr=r+22,cx2=cr*Math.cos(ca),cy2=cr*Math.sin(ca),col=CLRS.prod[co.prod]||"#38bdf8";gg.append("circle").attr("cx",cx2).attr("cy",cy2).attr("r",5).attr("fill",col).attr("fill-opacity",.85).attr("filter","url(#pg)").style("cursor","pointer").on("mouseenter",ev=>showTT(ev,co)).on("mousemove",ev=>showTT(ev,co)).on("mouseleave",hideTT).on("click",()=>showDetail(co));gg.append("text").attr("x",cx2).attr("y",cy2-7).attr("text-anchor","middle").attr("fill",col).attr("font-size",7).attr("font-family","DM Sans,sans-serif").attr("fill-opacity",.8).text(co.name.split(" ")[0]);});
+    gg.on("mouseenter",ev=>showTT(ev,{name:pid,vph:PLBL[pid],prb:"Gap: "+PGAP[pid],kpi:pc[pid]+" player attaccano questo pain",prod:"",seg:"Pain Point",ai:"",ain:0,pp:[],nd:false,funding:null,isNew:false})).on("mousemove",ev=>showTT(ev,{name:pid,vph:PLBL[pid],prb:"Gap: "+PGAP[pid],kpi:pc[pid]+" player attaccano questo pain",prod:"",seg:"Pain Point",ai:"",ain:0,pp:[],nd:false,funding:null,isNew:false})).on("mouseleave",hideTT).on("click",()=>{document.getElementById("dempty").style.display="none";const el=document.getElementById("dco");el.style.display="block";el.innerHTML=`<div class="dn">${pid}</div><div class="ds">${PLBL[pid]}</div><div class="dsec"><div class="dsect">GAP DI MERCATO</div><div class="dprb" style="color:var(--orange)">${PGAP[pid]}</div></div><div class="dsec"><div class="dsect">${pco[pid].length} PLAYER CHE LO ATTACCANO</div>${pco[pid].map(co=>`<div class="dr" style="cursor:pointer" onclick="showDetail(COS.find(c=>c.name==='${co.name}'))"><span class="dk" style="color:${CLRS.prod[co.prod]||"#4a6080"}">${co.name}</span><span class="dv" style="font-size:10px">${co.prod}</span></div>`).join("")}</div>`;showTab("detail");});
+    const lr=r+45,lx=lr*Math.cos(ang),ly=lr*Math.sin(ang);
+    s.append("text").attr("x",x+lx).attr("y",y+ly).attr("text-anchor",ang>Math.PI*.5&&ang<Math.PI*1.5?"end":"start").attr("fill","rgba(200,216,240,.4)").attr("font-size",9).attr("font-family","Space Mono,monospace").attr("letter-spacing",".5px").text(PLBL[pid].split(" ").slice(0,4).join(" "));
+  });
+  s.append("circle").attr("cx",cx).attr("cy",cy).attr("r",48).attr("fill","rgba(56,189,248,.05)").attr("stroke","rgba(56,189,248,.2)").attr("stroke-width",1);
+  s.append("text").attr("x",cx).attr("y",cy-5).attr("text-anchor","middle").attr("fill","rgba(56,189,248,.7)").attr("font-family","Space Mono,monospace").attr("font-size",11).attr("font-weight","700").text("PAIN");
+  s.append("text").attr("x",cx).attr("y",cy+9).attr("text-anchor","middle").attr("fill","rgba(56,189,248,.4)").attr("font-family","Space Mono,monospace").attr("font-size",9).text("UNIVERSE");
+  s.append("text").attr("x",cx).attr("y",cy+23).attr("text-anchor","middle").attr("fill","rgba(251,146,60,.6)").attr("font-family","Space Mono,monospace").attr("font-size",8).text("⚠ = WHITE SPACE");
+  document.getElementById("cnt").textContent="10 pain points";
+  document.getElementById("ibar").textContent="Dimensione = n. player · ⚠ = gap di mercato · click bolla = dettaglio · click azienda = pannello";
+}
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(refresh,250);});
+initStars();buildPills();buildLegend();buildPainVP();setView("bubble");
+</script>
+</body>
+</html>
