@@ -767,7 +767,7 @@ function activePV(val,key,color){
 }
 
 // ─── THEME TOGGLE ─────────────────────────────────────────────────────────────
-let IS_LIGHT = false;
+let IS_LIGHT = true;
 function toggleTheme(){
   IS_LIGHT = !IS_LIGHT;
   document.body.classList.toggle('light', IS_LIGHT);
@@ -780,7 +780,8 @@ function toggleTheme(){
   // Refresh viz to pick up new axis/label colors
   refresh();
 }
-
+document.body.classList.add('light');
+document.getElementById('theme-label').textContent = 'DARK';
 initStars();buildPills();buildLegend();buildPainVP();setView("bubble");
 
 // Expose all functions used in inline onclick attributes
