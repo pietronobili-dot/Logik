@@ -12,14 +12,40 @@
   --border:rgba(96,165,250,0.1);--border2:rgba(96,165,250,0.18);
   --text:#c8d8f0;--muted:#4a6080;--muted2:#6b7f9a;
   --accent:#38bdf8;--yellow:#fbbf24;--green:#34d399;
-  --orange:#fb923c;--purple:#a78bfa;--pink:#f472b6;
+  --orange:#fb923c;--purple:#a78bfa;--pink:#f472b6;--red:#f87171;
   --mono:"Space Mono",monospace;--sans:"DM Sans",sans-serif;
   --pw:300px;--hh:52px;--fh:42px;
+  --bg-hdr:rgba(6,10,18,.97);--bg-fbar:rgba(6,10,18,.9);
+  --bg-tt:rgba(6,10,18,.97);--bg-modal:rgba(4,8,16,.9);
 }
+body.light{
+  --bg:#f0f4fb;--surface:#ffffff;--surface2:#e4eaf5;
+  --border:rgba(37,99,235,0.13);--border2:rgba(37,99,235,0.22);
+  --text:#1a2a42;--muted:#7a90b0;--muted2:#556a88;
+  --accent:#0284c7;--yellow:#b45309;--green:#047857;
+  --orange:#b45309;--purple:#6d28d9;--pink:#be185d;--red:#b91c1c;
+  --bg-hdr:rgba(240,244,251,.97);--bg-fbar:rgba(240,244,251,.95);
+  --bg-tt:rgba(255,255,255,.98);--bg-modal:rgba(228,234,245,.93);
+}
+body.light #hdr{box-shadow:0 1px 8px rgba(0,0,0,.07)}
+body.light #fbar{box-shadow:0 1px 4px rgba(0,0,0,.05)}
+body.light select option{background:#fff;color:#1a2a42}
+body.light .axis path,body.light .axis line{stroke:rgba(37,99,235,0.09)}
+body.light .axis text{fill:#556a88}
+body.light .ax-lbl{fill:#556a88}
+body.light .clbl{fill:rgba(26,42,66,0.07)}
+body.light #tt{box-shadow:0 4px 20px rgba(0,0,0,.1),0 0 16px rgba(2,132,199,.1)}
+body.light #ins-card{box-shadow:0 4px 30px rgba(0,0,0,.1)}
+body.light #tut-modal,body.light #ins-menu{box-shadow:0 4px 40px rgba(0,0,0,.12)}
+body.light canvas{filter:invert(1) hue-rotate(180deg) opacity(.25)}
+.theme-toggle{padding:5px 11px;background:transparent;border:1px solid var(--border2);color:var(--muted2);font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .25s;border-radius:3px;white-space:nowrap;flex-shrink:0;display:flex;align-items:center;gap:5px}
+.theme-toggle:hover{color:var(--text);border-color:var(--muted2);background:var(--surface2)}
+.toggle-icon{font-size:11px;transition:transform .4s ease}
+body.light .toggle-icon{transform:rotate(360deg)}
 html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans)}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
 
-#hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:100;background:rgba(6,10,18,.97);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:12px;flex-wrap:nowrap;overflow:hidden}
+#hdr{position:fixed;top:0;left:0;right:0;height:var(--hh);z-index:100;background:var(--bg-hdr);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:12px;flex-wrap:nowrap;overflow:hidden}
 .logo{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--accent);letter-spacing:3px;white-space:nowrap;flex-shrink:0;line-height:1.3}
 .logo span{color:var(--muted);font-weight:400;font-size:9px;display:block;letter-spacing:2px}
 .vtabs{display:flex;gap:2px;flex-shrink:0}
@@ -38,7 +64,7 @@ select:hover{border-color:var(--accent)}
 #cnt{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;white-space:nowrap;flex-shrink:0}
 #bctrls,#gctrls,#pctrls{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
 
-#fbar{position:fixed;top:var(--hh);left:0;right:var(--pw);height:var(--fh);z-index:99;background:rgba(6,10,18,.9);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:6px;overflow-x:auto}
+#fbar{position:fixed;top:var(--hh);left:0;right:var(--pw);height:var(--fh);z-index:99;background:var(--bg-fbar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;gap:6px;overflow-x:auto}
 .fl{font-size:9px;font-family:var(--mono);color:var(--muted);letter-spacing:1.5px;white-space:nowrap;flex-shrink:0}
 .fs{width:1px;height:18px;background:var(--border);flex-shrink:0;margin:0 3px}
 .pill{padding:3px 9px;border-radius:10px;border:1px solid var(--border2);font-size:10px;font-family:var(--mono);color:var(--muted2);cursor:pointer;transition:all .15s;white-space:nowrap}
@@ -96,7 +122,7 @@ canvas{position:absolute;inset:0;pointer-events:none}
 .vptid{font-family:var(--mono);font-size:10px;font-weight:700;margin-bottom:2px}
 .vptd{font-size:10px;color:var(--text);line-height:1.4}
 
-#tt{position:fixed;pointer-events:none;opacity:0;background:rgba(6,10,18,.97);border:1px solid var(--accent);border-radius:6px;padding:11px 13px;min-width:210px;max-width:270px;backdrop-filter:blur(20px);box-shadow:0 0 25px rgba(56,189,248,.15);transition:opacity .1s;z-index:200;font-size:11px}
+#tt{position:fixed;pointer-events:none;opacity:0;background:var(--bg-tt);border:1px solid var(--accent);border-radius:6px;padding:11px 13px;min-width:210px;max-width:270px;backdrop-filter:blur(20px);box-shadow:0 0 25px rgba(56,189,248,.15);transition:opacity .1s;z-index:200;font-size:11px}
 #tt.show{opacity:1}
 .ttn{font-family:var(--mono);font-size:12px;color:var(--accent);margin-bottom:5px;font-weight:700}
 .ttvp{color:var(--yellow);margin-bottom:5px;line-height:1.4;font-size:10px}
@@ -109,6 +135,98 @@ canvas{position:absolute;inset:0;pointer-events:none}
 .clbl{fill:rgba(200,216,240,0.1);font-family:"Space Mono",monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase}
 @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
 .newpulse{animation:pulse 2s ease-in-out infinite}
+
+/* ── ACTION BUTTONS ── */
+.act-btn{padding:5px 13px;background:transparent;border:1px solid var(--border2);color:var(--muted2);font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer;transition:all .2s;border-radius:3px;white-space:nowrap;flex-shrink:0}
+.act-btn:hover{color:var(--text);border-color:var(--muted2)}
+.tut-btn{border-color:rgba(52,211,153,.3)!important;color:var(--green)!important}
+.tut-btn:hover{background:rgba(52,211,153,.08)!important}
+.ins-btn-hdr{border-color:rgba(251,191,36,.35)!important;color:var(--yellow)!important}
+.ins-btn-hdr:hover{background:rgba(251,191,36,.09)!important}
+
+/* ══ TUTORIAL MODAL ══ */
+#tut-ov{position:fixed;inset:0;z-index:1000;background:var(--bg-modal);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center}
+#tut-ov.show{display:flex}
+#tut-modal{background:var(--surface);border:1px solid var(--border2);border-radius:10px;max-width:800px;width:92%;max-height:88vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 80px rgba(56,189,248,.1)}
+#tut-hdr{padding:18px 22px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.tut-ttl{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:3px;flex:1}
+.tut-x{background:transparent;border:1px solid var(--border2);color:var(--muted2);padding:4px 11px;border-radius:3px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.tut-x:hover{color:var(--text)}
+#tut-body{display:flex;flex:1;overflow:hidden}
+#tut-sidebar{width:164px;flex-shrink:0;border-right:1px solid var(--border);padding:10px 0;overflow-y:auto}
+.tut-si{padding:9px 16px;font-size:11px;font-family:var(--mono);color:var(--muted2);cursor:pointer;border-left:3px solid transparent;transition:all .15s;letter-spacing:.5px;line-height:1.4}
+.tut-si:hover{color:var(--text);background:var(--surface2)}
+.tut-si.on{color:var(--accent);border-left-color:var(--accent);background:rgba(56,189,248,.05)}
+#tut-cnt{flex:1;overflow-y:auto;padding:18px 22px}
+.tut-pg{display:none}.tut-pg.on{display:block}
+.tut-h1{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700;margin-bottom:11px;letter-spacing:2px}
+.tut-h2{font-family:var(--mono);font-size:10px;color:var(--yellow);font-weight:700;margin:13px 0 5px;letter-spacing:1.5px;text-transform:uppercase}
+.tut-p{font-size:12px;color:var(--text);line-height:1.75;margin-bottom:9px}
+.tut-tip{background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.15);border-radius:5px;padding:9px 12px;margin:9px 0;font-size:11px;color:var(--text);line-height:1.65}
+.tut-tip b{color:var(--accent)}
+.tut-tip.y{background:rgba(251,191,36,.06);border-color:rgba(251,191,36,.18)}.tut-tip.y b{color:var(--yellow)}
+.tut-tip.g{background:rgba(52,211,153,.06);border-color:rgba(52,211,153,.18)}.tut-tip.g b{color:var(--green)}
+.tut-tip.o{background:rgba(251,146,60,.06);border-color:rgba(251,146,60,.18)}.tut-tip.o b{color:var(--orange)}
+.tut-row{display:flex;gap:9px;margin:8px 0}
+.tut-card{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:9px 11px}
+.tut-ct{font-family:var(--mono);font-size:9px;color:var(--muted2);letter-spacing:1.5px;margin-bottom:5px;text-transform:uppercase}
+.tut-cb{font-size:11px;color:var(--text);line-height:1.6}
+#tut-ft{border-top:1px solid var(--border);padding:11px 22px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.tut-nb{background:transparent;border:1px solid var(--border2);color:var(--muted2);padding:6px 15px;border-radius:3px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .2s;letter-spacing:1px}
+.tut-nb:hover{color:var(--text)}
+.tut-nb.pr{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.tut-nb.pr:hover{background:#7dd3fc}
+.tut-prog{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px}
+
+/* ══ INSIGHTS SYSTEM ══ */
+#ins-menu-ov{position:fixed;inset:0;z-index:900;background:var(--bg-modal);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center}
+#ins-menu-ov.show{display:flex}
+#ins-menu{background:var(--surface);border:1px solid rgba(251,191,36,.25);border-radius:10px;max-width:700px;width:92%;max-height:82vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 70px rgba(251,191,36,.1)}
+#ins-mhdr{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.ins-mttl{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--yellow);letter-spacing:2px;flex:1}
+.ins-mx{background:transparent;border:1px solid var(--border2);color:var(--muted2);padding:4px 11px;border-radius:3px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .2s}
+.ins-mx:hover{color:var(--text)}
+#ins-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:14px 18px;overflow-y:auto}
+.ins-mc{border:1px solid var(--border2);border-radius:6px;padding:12px 14px;cursor:pointer;transition:all .2s;background:var(--surface2)}
+.ins-mc:hover{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.04);transform:translateY(-1px)}
+.ins-mn{font-family:var(--mono);font-size:9px;color:var(--yellow);letter-spacing:2px;margin-bottom:3px}
+.ins-mt{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px}
+.ins-md{font-size:10px;color:var(--muted2);line-height:1.5}
+.ins-tags{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.ins-tag{padding:2px 6px;border-radius:3px;font-size:9px;font-family:var(--mono);background:rgba(56,189,248,.1);color:var(--accent);border:1px solid rgba(56,189,248,.2)}
+.ins-tag.y{background:rgba(251,191,36,.1);color:var(--yellow);border-color:rgba(251,191,36,.2)}
+.ins-tag.o{background:rgba(251,146,60,.1);color:var(--orange);border-color:rgba(251,146,60,.2)}
+.ins-tag.g{background:rgba(52,211,153,.1);color:var(--green);border-color:rgba(52,211,153,.2)}
+.ins-tag.p{background:rgba(167,139,250,.1);color:var(--purple);border-color:rgba(167,139,250,.2)}
+/* Insight card */
+#ins-card{position:fixed;left:50%;bottom:-340px;transform:translateX(-50%);width:min(760px,calc(100vw - var(--pw) - 32px));background:var(--surface);border:1px solid rgba(251,191,36,.3);border-radius:10px;z-index:800;box-shadow:0 0 50px rgba(251,191,36,.12),0 20px 60px rgba(0,0,0,.6);transition:bottom .5s cubic-bezier(.22,1,.36,1);overflow:hidden}
+#ins-card.show{bottom:20px}
+#ins-cin{padding:18px 22px 14px;max-height:44vh;overflow-y:auto}
+#ins-hdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;border-bottom:1px solid rgba(251,191,36,.12);padding-bottom:11px}
+.ins-num{font-family:var(--mono);font-size:30px;font-weight:700;color:rgba(251,191,36,.25);line-height:1;flex-shrink:0;min-width:50px}
+.ins-meta{flex:1}
+.ins-ttl{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--yellow);letter-spacing:2px;margin-bottom:3px;text-transform:uppercase}
+.ins-sub{font-size:11px;color:var(--muted2);font-family:var(--mono);letter-spacing:.5px}
+.ins-xbtn{background:transparent;border:1px solid var(--border2);color:var(--muted2);padding:4px 10px;border-radius:3px;font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .2s;flex-shrink:0;letter-spacing:1px}
+.ins-xbtn:hover{color:var(--red);border-color:var(--red)}
+#ins-body{font-size:12px;color:var(--text);line-height:1.78}
+#ins-body b{color:var(--yellow);font-weight:600}
+#ins-body .ih{background:rgba(251,191,36,.08);border-left:3px solid var(--yellow);padding:8px 12px;margin:9px 0;border-radius:0 4px 4px 0;font-size:11px;line-height:1.7}
+#ins-body .ig{background:rgba(251,146,60,.08);border-left:3px solid var(--orange);padding:8px 12px;margin:9px 0;border-radius:0 4px 4px 0;font-size:11px}
+#ins-body .ig b{color:var(--orange)}
+#ins-body .is{font-family:var(--mono);font-size:14px;color:var(--accent);font-weight:700}
+#ins-ft{display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(251,191,36,.1);padding:10px 22px;background:rgba(251,191,36,.02)}
+.ins-ctr{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px}
+.ins-nav{display:flex;gap:7px;align-items:center}
+.ins-nb{padding:6px 15px;border-radius:3px;font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .2s;border:1px solid;letter-spacing:1px}
+.ins-nb.prev{background:transparent;border-color:var(--border2);color:var(--muted2)}
+.ins-nb.prev:hover{color:var(--text);border-color:var(--muted2)}
+.ins-nb.next{background:var(--yellow);border-color:var(--yellow);color:#000;font-weight:700}
+.ins-nb.next:hover{background:#fcd34d}
+.ins-nb.exit{background:transparent;border-color:var(--border2);color:var(--muted2)}
+.ins-nb.exit:hover{color:#f87171;border-color:#f87171}
+@keyframes fadeUp{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+#ins-card.show{animation:none}
 </style>
 </head>
 <body>
@@ -202,6 +320,10 @@ canvas{position:absolute;inset:0;pointer-events:none}
   <div id="pctrls" style="display:none">
     <span style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px">PAIN POINT UNIVERSE — dimensione = player che attaccano il pain · ⚠ = white space</span>
   </div>
+  <button class="act-btn tut-btn" onclick="openTut()">? TUTORIAL</button>
+  <button class="act-btn ins-btn-hdr" onclick="openInsMenu()">★ INSIGHTS</button>
+  <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()"><span class="toggle-icon">☀</span><span id="theme-label">LIGHT</span></button>
+
   <div class="hsearch"><span class="si">⌕</span><input type="text" placeholder="Cerca azienda..." oninput="onSearch(this.value)"></div>
   <span id="cnt">50 aziende</span>
 </div>
@@ -328,7 +450,7 @@ function getSz(d,sk){if(sk==="flat")return 11;if(sk==="vp_count")return 5+d.vp_c
 function getCol(d,ck){const m=CLRS[ck]||CLRS.prod;return m[d[ck]]||m[d.prod]||"#4a6080";}
 function getFilt(){return COS.filter(d=>{if(FILT.era.size&&!FILT.era.has(d.era))return false;if(FILT.cust.size&&!FILT.cust.has(d.cust))return false;if(FILT.ai.size&&!FILT.ai.has(d.ai))return false;if(FILT.geo.size&&!FILT.geo.has(d.geo))return false;if(FILT.pain.size&&![...FILT.pain].every(p=>d.pp.includes(p)))return false;if(SEARCH&&!d.name.toLowerCase().includes(SEARCH.toLowerCase()))return false;return true;});}
 // Stars
-function initStars(){const c=document.getElementById("stars"),ctx=c.getContext("2d");function dr(){c.width=c.offsetWidth;c.height=c.offsetHeight;const n=Math.floor(c.width*c.height/4500);for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.1,0,Math.PI*2);ctx.fillStyle=`rgba(${Math.random()>.7?"56,189,248":"200,220,255"},${Math.random()*.45+.08})`;ctx.fill();}}dr();window.addEventListener("resize",dr);}
+function initStars(){const c=document.getElementById("stars"),ctx=c.getContext("2d");function dr(){c.width=c.offsetWidth;c.height=c.offsetHeight;const n=Math.floor(c.width*c.height/4500);const light=document.body.classList.contains('light');const p=light?"2,100,180":"56,189,248";const s=light?"100,140,200":"200,220,255";const ao=light?.06:.45;for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.1,0,Math.PI*2);ctx.fillStyle=`rgba(${Math.random()>.7?p:s},${Math.random()*ao+.05})`;ctx.fill();}}dr();window.addEventListener("resize",dr);}
 // Pills
 function buildPills(){
   const def=[{id:"era-pills",k:"era",v:["pre-2015","2015-2019","2020+"],c:{"pre-2015":"#fb923c","2015-2019":"#818cf8","2020+":"#38bdf8"}},{id:"cust-pills",k:"cust",v:["SMB","Mid-market","Enterprise"],c:{"SMB":"#fbbf24","Mid-market":"#38bdf8","Enterprise":"#a78bfa"}},{id:"ai-pills",k:"ai",v:["alto","medio","basso"],c:{"alto":"#34d399","medio":"#fbbf24","basso":"#fb923c"}},{id:"geo-pills",k:"geo",v:["Nord America","Europa/UK/ISR","APAC/India"],c:{"Nord America":"#38bdf8","Europa/UK/ISR":"#34d399","APAC/India":"#fb923c"}}];
@@ -373,8 +495,8 @@ function renderBubble(){
   const g=svg.append("g").attr("transform",`translate(${M.l},${M.t})`);
   const xAx=d3.axisBottom(xSc).tickValues(xCfg.t.filter(v=>{try{const px=xSc(v);return px>=0&&px<=iW;}catch{return false;}})).tickFormat(xCfg.tf).tickSize(-iH);
   const yAx=d3.axisLeft(ySc).tickValues(yCfg.t.filter(v=>{try{const py=ySc(v);return py>=0&&py<=iH;}catch{return false;}})).tickFormat(yCfg.tf).tickSize(-iW);
-  g.append("g").attr("class","axis").attr("transform",`translate(0,${iH})`).call(xAx).call(ax=>{ax.selectAll(".tick line").attr("stroke","rgba(96,165,250,0.08)");ax.select(".domain").attr("stroke","rgba(96,165,250,0.15)");});
-  g.append("g").attr("class","axis").call(yAx).call(ax=>{ax.selectAll(".tick line").attr("stroke","rgba(96,165,250,0.08)");ax.select(".domain").attr("stroke","rgba(96,165,250,0.15)");});
+  g.append("g").attr("class","axis").attr("transform",`translate(0,${iH})`).call(xAx).call(ax=>{ax.selectAll(".tick line").attr("stroke","rgba(96,165,250,0.08)");ax.select(".domain").attr("stroke","rgba(96,165,250,0.15)");ax.selectAll("text").attr("fill","var(--axis-text,#4a6080)");});
+  g.append("g").attr("class","axis").call(yAx).call(ax=>{ax.selectAll(".tick line").attr("stroke","rgba(96,165,250,0.08)");ax.select(".domain").attr("stroke","rgba(96,165,250,0.15)");ax.selectAll("text").attr("fill","var(--axis-text,#4a6080)");});
   g.append("text").attr("class","ax-lbl").attr("x",iW/2).attr("y",iH+46).attr("text-anchor","middle").text(xCfg.l);
   g.append("text").attr("class","ax-lbl").attr("transform","rotate(-90)").attr("x",-iH/2).attr("y",-56).attr("text-anchor","middle").text(yCfg.l);
   const getX=d=>{let v=xCfg.fn(d);if(v==null||isNaN(v))v=xCfg.d?1:xCfg.lg?.5:0;const j=xCfg.d?J(d.name,"x"):0;try{const r=xSc(v+j);return isNaN(r)?iW/2:Math.max(0,Math.min(iW,r));}catch{return iW/2;}};
@@ -439,7 +561,398 @@ function renderPainMap(){
   document.getElementById("ibar").textContent="Dimensione = n. player · ⚠ = gap di mercato · click bolla = dettaglio · click azienda = pannello";
 }
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(refresh,250);});
+
+// ─── INSIGHTS DATA ───────────────────────────────────────────────────────────
+const INSIGHTS=[
+{id:"I01",title:"IL MERCATO È AFFOLLATO SUI FORWARDER",subtitle:"Dove si concentra la competizione — 22/50 aziende stesso segmento",tags:["segmento","y","bubble"],menuDesc:"22 aziende su 50 servono Forwarder/Broker. Chi sono, quanto sono simili, dove c'è spazio libero?",
+setup(){resetFilt();setView('bubble');setDrop('sx','dep');setDrop('sy','ain');setDrop('ss','funding');setDrop('sc','seg');},
+body:`<p>Con <span class="is">22/50 aziende</span> concentrate sul segmento Forwarder/Broker, questo è il segmento più affollato del mercato. Il grafico mostra questa densità chiaramente: il cluster <b>blu</b> in alto a destra domina.</p>
+<div class="ih">Il quadrante con <b>Profondità > 3</b> e <b>AI Intensity = Alto</b> conta più di 15 player diretti — tutti competono sostanzialmente sulla stessa promise: "automatizza il lavoro manuale del forwarder".</div>
+<p>Implicazioni strategiche:<br>• <b>Differenziazione verticale</b> (solo aereo, solo doganale, solo US-MX) è cruciale<br>• Il <b>pricing è sotto pressione</b> — quasi tutti usano SaaS o usage-based<br>• Il <b>GTM diretto</b> è dominante: 18/22 player usano direct enterprise sales</p>
+<div class="ig"><b>⚠ Per la vostra validazione:</b> Entrare come "ancora uno strumento per forwarder" non è difendibile. Il differenziatore deve essere nel <i>come</i> — verticale specifico, corridoio geografico, o pain point non ancora servito (→ vedi Insight 5 e 6).</div>`},
+
+{id:"I02",title:"FUNDING ≠ AI INTENSITY",subtitle:"Paradosso: chi ha più soldi ha meno AI — le AI-native vivono nel mid-range",tags:["funding","AI","bubble"],menuDesc:"I player più finanziati hanno AI intensity media o bassa. Le AI-native vere stanno nella fascia $30-200M.",
+setup(){resetFilt();setView('bubble');setDrop('sx','funding');setDrop('sy','ain');setDrop('ss','funding');setDrop('sc','prod');},
+body:`<p>Con Funding su X e AI Intensity su Y emerge il dato più controintuitivo del mercato: <b>chi ha più funding ha meno AI intensity</b>.</p>
+<div class="ih"><b>project44 ($912M), Flexport ($2.5B), FourKites ($200M)</b> = AI intensity MEDIO. Hanno costruito piattaforme ampie nel 2013–2016, quando l'AI non era disponibile. L'AI è stata aggiunta progressivamente su architetture legacy.</div>
+<p>Il cluster più AI-native — <b>HappyRobot, Augment, Raft, Altana, Nuvocargo</b> — vive nella fascia $30-200M. Fondati dopo il 2018 con architettura AI-first.</p>
+<div class="ih"><b>La zona strategicamente più interessante</b> è il quadrante Alto/Alto ($30-200M): questi sono i target M&A naturali per i platform player consolidati che vogliono comprare depth AI invece di costruirla internamente.</div>
+<div class="ig"><b>⚠ Implicazione:</b> Il mercato non è vinto dal più finanziato. Le startup AI-native hanno un vantaggio strutturale di architettura. Ma hanno bisogno di funding per scalare GTM e integrazioni enterprise. La finestra per una Serie A/B è aperta ora.</div>`},
+
+{id:"I03",title:"LA GENERAZIONE 2020+: PICCOLA MA PROFONDA",subtitle:"Galaxy View per era — la second wave AI-native vs i platform player",tags:["era","galaxy","generazione"],menuDesc:"Galaxy View clusterizzata per era: visualizza le tre generazioni del mercato e le loro differenze strutturali.",
+setup(){resetFilt();setView('galaxy');setDrop('gc','era');setDrop('gco','ai');},
+body:`<p>Nella Galaxy View per era si vedono tre generazioni con profili radicalmente diversi.</p>
+<div class="ih"><b>Pre-2015:</b> 9 aziende. Legacy player — Flexport, project44, Freightos, Trans.eu. Funding enorme, suite ampia, AI bassa. Hanno costruito il mercato con architetture pre-AI.<br><b>2015-2019:</b> 20 aziende. La "platform wave" — FourKites, Altana, Raft, Nuvocargo. Mix di AI intensity. Iniziano a integrare ML ma non con architettura AI-first.<br><b>2020+:</b> <span class="is">15 startup AI-native</span>. Quasi tutte AI intensity alta. Architettura moderna.</div>
+<p>Il cluster 2020+ è <b>denso e uniforme</b> — tutti fanno cose simili con architetture simili. La differenziazione è sottile e spesso su un singolo vettore.</p>
+<div class="ig"><b>⚠ Previsione:</b> Nei prossimi 18-24 mesi il cluster 2020+ subirà un consolidamento — M&A da parte dei platform player 2015-2019 o fusioni tra peer. Chi ha la trazione più forte ora sarà il consolidatore.</div>`},
+
+{id:"I04",title:"CARRIER-SIDE: IL MERCATO DESERTO",subtitle:"Solo 4 aziende servono i carrier — un mercato enorme quasi ignorato",tags:["carrier","white space","bubble"],menuDesc:"Filtra per segmento Carrier: quasi nessuna azienda serve i carrier stradali con prodotti AI dedicati.",
+setup(){resetFilt();setView('bubble');setDrop('sx','dep');setDrop('sy','ain');setDrop('ss','funding');setDrop('sc','seg');setTimeout(()=>activePV('Carrier','seg','#fbbf24'),350);},
+body:`<p>Con il filtro su segmento Carrier, il grafico quasi si svuota. <span class="is">Solo 4 aziende</span> su 50 servono primariamente il carrier — Nash AI, Portchain, FleetWorks, Trans.eu.</p>
+<div class="ih"><b>Nash AI:</b> AI dispatch per carrier SMB. Early stage, self-serve.<br><b>Portchain:</b> AI per port scheduling di shipping line. Solo ocean carrier.<br><b>FleetWorks:</b> AI marketplace per truck-carico matching. YC W25, pre-revenue.<br><b>Trans.eu:</b> Marketplace legacy, AI bassa.</div>
+<p>Il carrier stradale FTL/LTL — il segmento più grande per volume giornaliero — è quasi completamente ignorato dall'AI applicata alle sue operations interne. Il carrier usa l'AI del broker, costruita per il broker, non per lui.</p>
+<div class="ig"><b>⚠ White Space Enorme:</b> I carrier FTL/LTL gestiscono centinaia di carichi/giorno, comunicazioni manuali con broker, gestione imprevisti. Quasi nessun player AI-native serve questo segmento con prodotti dedicati. Nash AI e FleetWorks sono i segnali early che il segmento si sta svegliando.</div>`},
+
+{id:"I05",title:"P5: INVOICE AUDIT — IL WHITE SPACE PIÙ PURO",subtitle:"3 player totali, nessuno lato forwarder — ROI immediato e misurabile",tags:["P5","white space","pain"],menuDesc:"Pain Map: P5 Invoice Audit è uno dei pianeti più piccoli. Solo 3 player, e nessuno serve il forwarder.",
+setup(){resetFilt();setView('pain');},
+body:`<p>Nella Pain Map, il pianeta P5 (Invoice Audit) è uno dei più piccoli con bordo ⚠ intenso. <span class="is">Solo 3 aziende</span> lo attaccano: Loop, Lighthouz AI, e parzialmente Raft e GoComet.</p>
+<div class="ih"><b>Loop ($65M):</b> Serve 3PL e shipper enterprise. Non serve il forwarder.<br><b>Lighthouz AI ($3M):</b> Serve freight broker. È il più vicino, ma early stage e focalizzato solo su AP/AR.<br><b>Raft:</b> Ha P5 come feature secondaria nella suite operativa.</div>
+<p>Il problema dell'invoice audit <b>lato forwarder</b> è strutturalmente diverso dal 3PL/shipper: il forwarder deve riconciliare fatture di decine di carrier con formati non standardizzati, su spedizioni che durano settimane. Loop non risolve questo perché è ottimizzato per il lato shipper.</p>
+<div class="ig"><b>⚠ Opportunità specifica:</b> Freight audit AI per forwarder italiani/europei, integrato con SGA e BeOne. Il pricing "savings-based" si giustifica da solo: 2-3% del freight spend recuperato su €5M di fatturato vettori = €100-150k/anno di saving. ROI immediato = ciclo di vendita breve.</div>`},
+
+{id:"I06",title:"P6: COMPLIANCE — SOLO ALTANA",subtitle:"Un mercato di miliardi con un solo player serio, focalizzato solo sull'enterprise",tags:["P6","compliance","bubble"],menuDesc:"X=P6: solo Altana ha valore 1. Compliance multi-tier è un quasi-monopolio, ma il mid-market è scoperto.",
+setup(){resetFilt();setView('bubble');setDrop('sx','p6');setDrop('sy','funding');setDrop('ss','funding');setDrop('sc','cust');},
+body:`<p>Con P6 (Compliance multi-tier) sull'asse X, il grafico si divide nettamente: <b>una sola azienda con valore 1</b> (Altana) e tutte le altre a 0. Un quasi-monopolio.</p>
+<div class="ih"><b>Altana ($200M, unicorn $1B):</b> Knowledge graph con 2.8B shipment, 500M+ aziende mappate. Clienti: US Customs, DoD, Maersk. Posizionamento enterprise/government. Prezzo inaccessibile per il mid-market.</div>
+<p>La supply chain intelligence multi-tier è diventata critica: tariffe doganali mutevoli, normative ESG, Uyghur Forced Labor Prevention Act (UFLPA), rischi geopolitici. Le PMI esportatrici che vendono negli USA hanno lo stesso bisogno di un Fortune 500 — ma non possono permettersi Altana.</p>
+<div class="ig"><b>⚠ Gap mid-market:</b> Supply chain intelligence verticale su corridoi specifici (Italia→USA, Italia→UK) con pricing accessibile per PMI. Non compete con Altana — serve un mercato che Altana ignora per scelta. Il timing è perfetto: le nuove tariffe USA 2025-2026 hanno reso la visibility doganale una priorità anche per le PMI export-oriented.</div>`},
+
+{id:"I07",title:"EUROPA vs NORD AMERICA: DUE MERCATI",subtitle:"GTM e opportunità radicalmente diverse tra le due geografie",tags:["geo","GTM","galaxy"],menuDesc:"Galaxy clusterizzata per area geografica: Nord America enterprise-heavy, Europa più frammentata e aperta.",
+setup(){resetFilt();setView('galaxy');setDrop('gc','geo');setDrop('gco','prod');},
+body:`<p>Galaxy View per area geografica rivela due mercati con dinamiche GTM completamente diverse.</p>
+<div class="ih"><b>Nord America (19 aziende):</b> Direct enterprise sales dominante (16/19). Funding più alto. Target enterprise e mid-market. Più competitivo. Richiede maggiore investimento GTM.<br><b>Europa/UK/ISR (17 aziende):</b> Mix bilanciato tra GTM diretto, partner e self-serve. Cluster Israele forte su AI Agents e Doc Automation. UK su email intelligence. <span class="is">Meno affollata = più opportunità di ingresso.</span><br><b>APAC/India (8 aziende):</b> Marketplace e partner channel. GoComet e Shipsy dominano India.</div>
+<div class="ig"><b>⚠ Implicazione per go-to-market IT:</b> L'Italia è assente dal landscape mappato — nessun player AI-native specifico per il mercato italiano. Eppure l'Italia è il 9° paese al mondo per export manifatturiero. Il self-serve sul mercato italiano/europeo ha competizione molto più bassa del direct enterprise USA. Beachhead ideale prima di espandere.</div>`},
+
+{id:"I08",title:"SMB FORWARDER: IL MERCATO DIMENTICATO",subtitle:"Le PMI del forwarding non hanno soluzioni self-serve — una nicchia non presidiata",tags:["SMB","self-serve","bubble"],menuDesc:"Filtra SMB: 5-6 aziende. L'onboarding guidato da AI e il self-serve sono quasi inesistenti per questo segmento.",
+setup(){resetFilt();setView('bubble');setDrop('sx','brd');setDrop('sy','dep');setDrop('ss','flat');setDrop('sc','model');setTimeout(()=>activePV('SMB','cust','#fbbf24'),350);},
+body:`<p>Con il filtro su Cliente=SMB, rimangono solo <span class="is">5-6 aziende</span>: Freightmate AI, Reform, Nash AI, Debales AI, Trans.eu. Una delle zone più deserte del mercato.</p>
+<div class="ih"><b>Problema strutturale:</b> Il GTM del settore logistics software è quasi completamente direct enterprise sales. Onboarding lungo, implementation fee, consulenti. Le PMI non hanno né il budget né il tempo.<br><b>Freightmate AI:</b> Self-serve in Australia, &lt;30 min di onboarding. Solo doc automation.<br><b>Reform:</b> Self-serve in UK. Solo doc automation. Pricing accessibile. Questi due player confermano che l'approccio è fattibile — ma nessuno lo fa per l'Italia o l'Europa continentale.</div>
+<div class="ig"><b>⚠ Opportunity:</b> Un prodotto con onboarding self-serve in italiano, pricing &lt;€500/mese, integrato con SGA e BeOne, potrebbe catturare un mercato di 1.000+ PMI senza competizione diretta. Il PLG (product-led growth) non è stato ancora tentato seriamente in questo settore in Europa.</div>`},
+
+{id:"I09",title:"LA CORSA AL 'SISTEMA DI AZIONE'",subtitle:"Depth vs Breadth — chi è nel quadrante profondo E ampio?",tags:["TMS","profondita","bubble"],menuDesc:"Ampiezza vs Profondità: identifica i 4 archetipi strategici e la frontiera del mercato nel 2026-2027.",
+setup(){resetFilt();setView('bubble');setDrop('sx','brd');setDrop('sy','dep');setDrop('ss','funding');setDrop('sc','prod');},
+body:`<p>Il grafico Ampiezza vs Profondità mostra <b>quattro archetipi strategici</b> chiari nei quattro quadranti.</p>
+<div class="ih"><b>Best-of-breed profondo (sinistra-alta):</b> HappyRobot, Raft, Lighthouz AI. Alta profondità su dominio ristretto. Moat = domain depth.<br><b>Platform player ampio (destra-bassa):</b> Flexport, project44, FourKites. Ampiezza alta ma profondità AI media. Moat = network effect e switching cost.<br><b>Quadrante alto-destro (VUOTO):</b> La frontiera strategica. Profondo E ampio allo stesso tempo.</div>
+<p><b>Nuvocargo</b> è il candidato più vicino al quadrante alto-destro: TMS proprietario + 3PL operativo + AI agents nello stesso stack. Ma ancora focalizzato su US-MX.</p>
+<div class="ig"><b>⚠ Implicazione:</b> Il percorso vincente è: scegliere UN pain point, risolverlo meglio di chiunque altro (profondità massima su perimetro stretto), poi espandere. Non il contrario. Chi prova a partire ampio senza profondità non ha differenziatore reale.</div>`},
+
+{id:"I10",title:"REVENUE MODEL: LA RIVOLUZIONE USAGE-BASED",subtitle:"Il SaaS flat fee sta perdendo terreno tra le startup 2020+",tags:["pricing","model","bubble"],menuDesc:"Colora per modello revenue x anno fondazione: le startup 2020+ sono quasi tutte usage-based.",
+setup(){resetFilt();setView('bubble');setDrop('sx','founded');setDrop('sy','dep');setDrop('ss','funding');setDrop('sc','model');},
+body:`<p>Colorando per modello di revenue con Anno Fondazione su X emerge una transizione storica netta: <b>dal SaaS flat fee all'usage-based</b>.</p>
+<div class="ih"><b>Pre-2015 (legacy):</b> Enterprise custom o Marketplace — nessun SaaS mensile trasparente.<br><b>2015-2019:</b> SaaS flat fee dominante — pricing per seat o per filiale.<br><b>2020+:</b> <span class="is">Quasi tutte usage-based</span> — pricing per shipment processato, per documento estratto, per chiamata gestita.</div>
+<p>Il modello usage-based ha tre vantaggi strategici per le startup AI logistics:<br>1. <b>ROI immediato e misurabile</b> — il cliente paga solo quello che usa<br>2. <b>Barriera di ingresso bassa</b> — niente setup fee, niente contratti annuali<br>3. <b>Allineamento con il valore</b> — se non c'è volume, non si paga</p>
+<div class="ig"><b>⚠ Implicazione pricing:</b> "Paga per shipment gestita" si vende molto più facilmente nelle PMI italiane rispetto a un SaaS flat fee. Il punto di resistenza non è il prezzo assoluto ma la percezione del rischio. Usage-based = zero rischio percepito.</div>`},
+
+{id:"I11",title:"VELOCITÀ DI RISPOSTA = FATTORE COMPETITIVO",subtitle:"L'insight cross-interview più rilevante dalla nostra validazione",tags:["P4","P1","bubble"],menuDesc:"X=P1 Y=P4: il quadrante (1,1) è il più affollato. Velocità di risposta citata in tutte le interviste come win rate driver.",
+setup(){resetFilt();setView('bubble');setDrop('sx','p1');setDrop('sy','p4');setDrop('ss','flat');setDrop('sc','seg');},
+body:`<p>Questo insight emerge direttamente dalle vostre interviste con Simone Frigeri, Fabrizio Cottarelli, Matteo Ubaldi e Fabio Moretti. Tutti citano la <b>velocità di risposta</b> come fattore competitivo primario.</p>
+<div class="ih"><i>"Chi risponde primo e in modo centrato tende a vincere il trasporto."</i> — Matteo Ubaldi, Savino Del Bene<br><i>"Se potessi automatizzare le richieste ai vettori, avrei le risposte molto prima."</i> — Fabrizio Cottarelli, Cogefrin</div>
+<p>Il grafico X=P1 Y=P4 mostra quali aziende attaccano entrambi i pain points. Il quadrante (1,1) conta <span class="is">12+ player</span> — il più affollato. Tutti risolvono la stessa cosa.</p>
+<div class="ih"><b>La differenza non è nel COSA ma nel COME:</b> Vooma (multicanale), Lanesurf (chiamate parallele), Wisor AI (quoting specifico), HappyRobot (voice-first 15+ lingue). La differenziazione è sul vettore d'attacco, non sul pain.</div>
+<div class="ig"><b>⚠ Per il vostro prodotto:</b> Se il pain della velocità è già attaccato da 12+ player, il differenziatore deve essere la <b>verticalità</b> (solo SGA/BeOne, solo mercato italiano, solo merci pericolose) o il <b>completamento del ciclo</b> — non solo il quoting ma anche il follow-up, l'inserimento TMS e la riconciliazione fatture.</div>`},
+
+{id:"I12",title:"LA NEXT ACQUISITION TARGET LIST",subtitle:"Chi comprerà chi nei prossimi 24 mesi — mappa del consolidamento",tags:["M&A","funding","bubble"],menuDesc:"Funding vs AI Intensity colorato per era: identifica acquirenti e target M&A nel prossimo ciclo di consolidamento.",
+setup(){resetFilt();setView('bubble');setDrop('sx','funding');setDrop('sy','ain');setDrop('ss','funding');setDrop('sc','era');},
+body:`<p>Con Era come color e Funding vs AI Intensity come assi emerge la mappa delle acquisizioni future del settore.</p>
+<div class="ih"><b>Acquirenti probabili (alto funding, AI medio):</b> project44 ($912M), FourKites ($200M), Flexport ($2.5B). Hanno il capitale, la base clienti enterprise, ma mancano di depth AI su workflow specifici. Vogliono comprare quello che non riescono a costruire in tempo.<br><b>Target probabili (AI alto, funding $10-100M):</b> HappyRobot, Augment, Raft, Altana, Nuvocargo. Hanno la tecnologia e la trazione — ma hanno bisogno di distribuzione enterprise.</div>
+<p>Il precedente è già visibile: project44 ha lanciato un TMS nel 2025. Descartes ha acquisito Kontainers. Il pattern si sta accelerando.</p>
+<div class="ih"><b>Tempistica:</b> I round Serie A/B del 2023-2024 danno 18-24 mesi di runway a questi player. Entro fine 2026 alcuni potrebbero essere in vendita, raccogliere Serie C, o essere acquisiti.</div>
+<div class="ig"><b>⚠ Implicazione strategica:</b> Se state costruendo nello spazio AI logistics, il vostro exit path più probabile è un'acquisizione da parte di un platform player che vuole comprare depth AI verticale. Posizionarsi come "il miglior player in un segmento specifico" ha più valore per un acquirente di "ancora una soluzione orizzontale per forwarder".</div>`},
+];
+
+// ─── TUTORIAL SYSTEM ──────────────────────────────────────────────────────────
+let TUT_PAGE=0;
+// Lazy getters — called AFTER DOM is fully parsed
+function getTutPages(){return document.querySelectorAll('.tut-pg');}
+function getTutNav(){return document.querySelectorAll('.tut-si');}
+function openTut(){document.getElementById('tut-ov').classList.add('show');showTP(TUT_PAGE);}
+function closeTut(){document.getElementById('tut-ov').classList.remove('show');}
+function showTP(i){
+  const pages=getTutPages(), nav=getTutNav();
+  if(!pages.length) return;
+  TUT_PAGE=Math.max(0,Math.min(pages.length-1,i));
+  pages.forEach((p,j)=>p.classList.toggle('on',j===TUT_PAGE));
+  nav.forEach((n,j)=>n.classList.toggle('on',j===TUT_PAGE));
+  document.getElementById('tut-prog').textContent=(TUT_PAGE+1)+' / '+pages.length;
+  const prevBtn=document.getElementById('tut-prev');
+  const nextBtn=document.getElementById('tut-next');
+  prevBtn.style.opacity=TUT_PAGE===0?'.3':'1';
+  prevBtn.disabled=TUT_PAGE===0;
+  const isLast=TUT_PAGE===pages.length-1;
+  nextBtn.textContent=isLast?'× CHIUDI':'SUCC →';
+  nextBtn.className='tut-nb'+(isLast?' ':' pr');
+}
+function navTut(d){
+  const pages=getTutPages();
+  if(!pages.length) return;
+  const isLast=TUT_PAGE===pages.length-1;
+  if(d>0&&isLast){closeTut();return;}
+  showTP(TUT_PAGE+d);
+}
+// ─── INSIGHTS SYSTEM ─────────────────────────────────────────────────────────
+let INS_IDX=-1;
+let INS_ACTIVE=false;
+
+function buildInsMenu(){
+  const g=document.getElementById('ins-mgrid');
+  g.innerHTML=INSIGHTS.map((ins,i)=>{
+    const tagHtml=ins.tags.map(t=>{
+      const cls=t==='white space'||t==='pain'?'o':t==='galaxy'?'g':t==='M&A'?'p':'y';
+      return `<span class="ins-tag ${cls}">${t}</span>`;
+    }).join('');
+    return `<div class="ins-mc" onclick="window._startIns(${i})">
+      <div class="ins-mn">${ins.id}</div>
+      <div class="ins-mt">${ins.title}</div>
+      <div class="ins-md">${ins.menuDesc}</div>
+      <div class="ins-tags">${tagHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function openInsMenu(){buildInsMenu();document.getElementById('ins-menu-ov').classList.add('show');}
+function closeInsMenu(){document.getElementById('ins-menu-ov').classList.remove('show');}
+
+function startIns(i){
+  closeInsMenu();
+  INS_IDX=i;
+  INS_ACTIVE=true;
+  showIns();
+}
+// Expose on window so dynamic onclick="" can reach it
+window._startIns=startIns;
+
+function showIns(){
+  const ins=INSIGHTS[INS_IDX];
+  ins.setup();
+  document.getElementById('ins-num').textContent=ins.id;
+  document.getElementById('ins-ttl').textContent=ins.title;
+  document.getElementById('ins-sub').textContent=ins.subtitle;
+  document.getElementById('ins-body').innerHTML=ins.body;
+  document.getElementById('ins-ctr').textContent=(INS_IDX+1)+' di '+INSIGHTS.length;
+  document.getElementById('ins-card').classList.add('show');
+  document.getElementById('ins-cin').scrollTop=0;
+  const prevBtn=document.querySelector('#ins-ft .prev');
+  const nextBtn=document.querySelector('#ins-ft .next');
+  if(prevBtn){prevBtn.style.opacity=INS_IDX===0?'.35':'1';prevBtn.disabled=INS_IDX===0;}
+  if(nextBtn){nextBtn.textContent=INS_IDX===INSIGHTS.length-1?'↺ RIPARTI':'SUCC →';}
+}
+
+function navIns(d){
+  if(d>0&&INS_IDX===INSIGHTS.length-1){INS_IDX=0;}
+  else if(d<0&&INS_IDX===0){return;}
+  else{INS_IDX+=d;}
+  showIns();
+}
+
+function exitIns(){
+  document.getElementById('ins-card').classList.remove('show');
+  INS_ACTIVE=false;
+}
+
+// ─── HELPER FUNCTIONS FOR INSIGHTS ──────────────────────────────────────────
+function resetFilt(){
+  FILT.era=new Set();FILT.cust=new Set();FILT.ai=new Set();FILT.geo=new Set();FILT.pain=new Set();
+  document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('active');p.style.background='';p.style.color='';});
+  const si=document.querySelector('.hsearch input');
+  if(si){si.value='';}
+  SEARCH='';
+}
+
+function setDrop(id,val){
+  const el=document.getElementById(id);
+  if(el){el.value=val;}
+}
+
+function activePV(val,key,color){
+  // Find pill by exact text match and activate it
+  document.querySelectorAll('.pill').forEach(p=>{
+    if(p.textContent.trim()===val){
+      FILT[key]=new Set([val]);
+      p.classList.add('active');
+      p.style.background=color;
+      p.style.color='#000';
+    }
+  });
+  refresh();
+}
+
+// ─── THEME TOGGLE ─────────────────────────────────────────────────────────────
+let IS_LIGHT = false;
+function toggleTheme(){
+  IS_LIGHT = !IS_LIGHT;
+  document.body.classList.toggle('light', IS_LIGHT);
+  const label = document.getElementById('theme-label');
+  const icon = document.querySelector('.toggle-icon');
+  if(label) label.textContent = IS_LIGHT ? 'DARK' : 'LIGHT';
+  if(icon) icon.textContent = IS_LIGHT ? '🌙' : '☀';
+  // Redraw stars with new palette
+  initStars();
+  // Refresh viz to pick up new axis/label colors
+  refresh();
+}
+
 initStars();buildPills();buildLegend();buildPainVP();setView("bubble");
+
+// Expose all functions used in inline onclick attributes
+window.openTut=openTut;window.closeTut=closeTut;window.showTP=showTP;window.navTut=navTut;
+window.openInsMenu=openInsMenu;window.closeInsMenu=closeInsMenu;
+window.navIns=navIns;window.exitIns=exitIns;
+window.setView=setView;window.onSearch=onSearch;window.showTab=showTab;
+window.hlByVal=hlByVal;window.renderBubble=renderBubble;window.renderGalaxy=renderGalaxy;
+window.toggleTheme=toggleTheme;
+
 </script>
+<!-- ══ TUTORIAL ══ -->
+<div id="tut-ov" onclick="if(event.target===this)closeTut()">
+ <div id="tut-modal">
+  <div id="tut-hdr"><span class="tut-ttl">◎ TUTORIAL</span><span style="font-family:var(--mono);font-size:9px;color:var(--muted)">GUIDA COMPLETA ALL'USO</span><button class="tut-x" onclick="closeTut()">× CHIUDI</button></div>
+  <div id="tut-body">
+   <div id="tut-sidebar">
+    <div class="tut-si on" onclick="showTP(0)">1. Overview</div>
+    <div class="tut-si" onclick="showTP(1)">2. Bubble Map</div>
+    <div class="tut-si" onclick="showTP(2)">3. Galaxy View</div>
+    <div class="tut-si" onclick="showTP(3)">4. Pain Map</div>
+    <div class="tut-si" onclick="showTP(4)">5. Filtri & Ricerca</div>
+    <div class="tut-si" onclick="showTP(5)">6. Pannello Destro</div>
+    <div class="tut-si" onclick="showTP(6)">7. Assi Pain Point</div>
+    <div class="tut-si" onclick="showTP(7)">8. Sistema Insights</div>
+   </div>
+   <div id="tut-cnt">
+
+    <div class="tut-pg on">
+     <div class="tut-h1">BENVENUTO NELL'AI LOGISTICS UNIVERSE</div>
+     <p class="tut-p">Una mappa interattiva di <b>50 aziende</b> nel mercato del software AI per logistica, freight forwarding e supply chain. Analizza la competizione in tempo reale lungo molteplici dimensioni.</p>
+     <div class="tut-row">
+      <div class="tut-card"><div class="tut-ct">3 VISTE</div><div class="tut-cb">Bubble Map, Galaxy View e Pain Map — ognuna racconta una storia diversa del mercato</div></div>
+      <div class="tut-card"><div class="tut-ct">50 AZIENDE</div><div class="tut-cb">Database da ricerca web diretta — siti, TechCrunch, FreightWaves, Sacra, YC — non da report AI generici</div></div>
+      <div class="tut-card"><div class="tut-ct">12 INSIGHTS</div><div class="tut-cb">Analisi guidate che cambiano grafico, filtri e assi automaticamente e spiegano cosa stai vedendo</div></div>
+     </div>
+     <div class="tut-tip g"><b>Come iniziare:</b> Parti dalla Bubble Map per la panoramica generale, poi usa ★ INSIGHTS per le analisi approfondite. Clicca su ogni bolla per la Value Proposition completa.</div>
+     <div class="tut-tip"><b>Fonte dati:</b> Funding e revenue sono dati pubblici verificati ad aprile 2026. AI Intensity, Ampiezza e Profondità sono valutazioni qualitative basate su posizionamento pubblico dichiarato.</div>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">◎ BUBBLE MAP</div>
+     <p class="tut-p">Lo scatter plot principale. Ogni bolla è un'azienda. Configura liberamente assi X/Y, dimensione e colore per esplorare relazioni tra le variabili.</p>
+     <div class="tut-h2">CONTROLLI ASSI X / Y</div>
+     <div class="tut-tip"><b>Parametri standard:</b> AI Intensity (1–3), Profondità Automazione (1–5), Ampiezza Prodotto (1–5), Funding ($M), Anno Fondazione, N. Pain Points attaccati</div>
+     <div class="tut-tip y"><b>Parametri Pain Point (P1–P10):</b> Valori binari — 1 se l'azienda attacca quel pain, 0 se no. Un leggero jitter separa i nodi sovrapposti. Ideali per vedere "chi serve P5" con un solo sguardo.</div>
+     <div class="tut-h2">SIZE &amp; COLOR</div>
+     <p class="tut-p"><b>SIZE</b>: di default = funding (più grande = più finanziata). Puoi passare a flat (tutte uguali) o N. Pain Points.<br><b>COLOR</b>: categorizza per tipo prodotto, segmento, geo, era, modello revenue, AI intensity o VP tema — aggiorna automaticamente la legenda.</p>
+     <div class="tut-h2">INTERAZIONI</div>
+     <p class="tut-p">Hover → tooltip rapido. Click → pannello dettaglio completo. Bolle con cerchio tratteggiato = funding non dichiarato. ★ = aziende trovate con ricerca aggiuntiva.</p>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">✦ GALAXY VIEW</div>
+     <p class="tut-p">Vista a forza gravitazionale: le aziende si raggruppano come pianeti in cluster basati sulla categoria selezionata. Ideale per visualizzare densità e distribuzione.</p>
+     <div class="tut-h2">CLUSTER</div>
+     <div class="tut-tip"><b>Segmento:</b> vedi quante aziende servono forwarder vs shipper vs carrier — il cluster forwarder è nettamente dominante<br><b>Era:</b> separa visivamente la "vecchia guardia" dalle startup AI-native 2020+<br><b>VP Tema:</b> raggruppa per narrazione di mercato (AI Worker, Scaling, Visibility, ecc.)</div>
+     <div class="tut-h2">INTERAZIONI</div>
+     <p class="tut-p">I nodi sono <b>trascinabili</b> — riarrangiali per avvicinarti a specifici cluster. La fisica si stabilizza dopo qualche secondo. Click per il dettaglio.</p>
+     <div class="tut-tip g"><b>Caso d'uso potente:</b> Seleziona CLUSTER=Era + COLOR=AI Intensity → il cluster 2020+ appare quasi tutto verde (AI alto) mentre il pre-2015 è prevalentemente arancione. È la fotografia dell'evoluzione del settore.</div>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">⬡ PAIN MAP</div>
+     <p class="tut-p">La vista più strategica. I <b>10 pain point di mercato</b> come pianeti orbitali. La dimensione = quante aziende li attaccano. Le aziende orbitano intorno al loro pain come satelliti.</p>
+     <div class="tut-h2">LEGENDA DIMENSIONI</div>
+     <p class="tut-p">Pianeta grande = molti player = mercato affollato = alta competizione.<br>Pianeta piccolo con bordo intenso + <b>⚠ WHITE SPACE</b> = pochi player = opportunità.</p>
+     <div class="tut-h2">INTERAZIONI</div>
+     <div class="tut-tip"><b>Click sul pianeta:</b> apre nel pannello destro tutti i player che attaccano quel pain con il gap di mercato identificato.<br><b>Click sui satelliti:</b> dettaglio dell'azienda.</div>
+     <div class="tut-tip o"><b>Nota strategica:</b> P5 (Invoice Audit lato forwarder) e P6 (Compliance multi-tier) sono i pianeti più piccoli con il ⚠ più intenso — i white space più evidenti per la validazione.</div>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">FILTRI &amp; RICERCA</div>
+     <p class="tut-p">La barra filtri riduce il dataset in tempo reale. I filtri si applicano su tutte le viste contemporaneamente.</p>
+     <div class="tut-h2">PILL FILTRI</div>
+     <div class="tut-tip">
+      <b>ERA:</b> pre-2015 / 2015-2019 / 2020+ → seleziona solo la generazione AI-native<br>
+      <b>CLIENTE:</b> SMB / Mid-market / Enterprise<br>
+      <b>AI:</b> basso / medio / alto<br>
+      <b>GEO:</b> Nord America / Europa-UK-ISR / APAC-India<br>
+      <b>PAIN:</b> P1–P10 → mostra solo le aziende che attaccano quel pain specifico
+     </div>
+     <div class="tut-h2">FILTRI COMBINATI</div>
+     <p class="tut-p">I filtri sono cumulativi. Esempio: ERA=2020+ + AI=alto + PAIN=P5 → solo le startup AI-native post-2020 che attaccano l'invoice audit. Risultato: quasi vuoto = white space confermato.</p>
+     <div class="tut-h2">RICERCA E RESET</div>
+     <p class="tut-p">Campo di ricerca in alto a destra → filtra per nome azienda. Click su una pill attiva per disattivarla. Gli Insights resettano automaticamente i filtri.</p>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">PANNELLO DESTRO</div>
+     <p class="tut-p">3 tab: clicca le etichette in cima al pannello per passare tra di essi.</p>
+     <div class="tut-h2">TAB: DETTAGLIO</div>
+     <div class="tut-tip"><b>Click su qualsiasi nodo</b> per il profilo completo:<br>• Value Proposition headline (da ricerca web diretta)<br>• Problema Risolto in linguaggio operativo<br>• Metrica chiave dichiarata<br>• Pain Points e VP Temi con badge colorati<br>• Barre Ampiezza / Profondità / AI Intensity<br>• Tutti i parametri del database<br>• Link diretto al sito</div>
+     <div class="tut-h2">TAB: LEGENDA</div>
+     <p class="tut-p">Si aggiorna con il COLOR selezionato. Click su un elemento della legenda → evidenzia solo quelle aziende nel grafico.</p>
+     <div class="tut-h2">TAB: PAIN / VP</div>
+     <p class="tut-p">Definizione completa di tutti i <b>10 Pain Point</b> con il gap di mercato identificato + descrizione degli <b>8 Temi VP</b> con conteggio dei player.</p>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">USARE GLI ASSI PAIN POINT</div>
+     <p class="tut-p">I parametri P1–P10 come assi sono la feature più potente per la validazione del mercato. Ecco come usarli.</p>
+     <div class="tut-h2">VALORI BINARI 0/1</div>
+     <p class="tut-p">Con P5 sull'asse Y le aziende si dispongono su due livelli: chi attacca P5 (valore 1, in alto) e chi no (valore 0, in basso). Il jitter le separa orizzontalmente per leggibilità.</p>
+     <div class="tut-tip"><b>Esempio:</b> Y=P5, X=Funding, COLOR=Segmento → vedi che quasi tutti i player P5 sono nella fascia $10-100M e servono 3PL/shipper. Nessuno serve il forwarder = white space.</div>
+     <div class="tut-h2">COMBINARE DUE PAIN POINT</div>
+     <p class="tut-p">Un pain su X, un altro su Y → 4 quadranti: chi attacca entrambi (1,1), solo X (1,0), solo Y (0,1), nessuno (0,0).</p>
+     <div class="tut-tip y"><b>Esempio strategico:</b> X=P1, Y=P9 → il quadrante (1,1) è il più affollato. Quasi tutti gli AI-native attaccano comunicazione + scaling. È il cuore del mercato competitivo.</div>
+     <div class="tut-tip o"><b>White space hunt:</b> X=P6 → solo Altana ha valore 1. Compliance multi-tier è un quasi-monopolio ma solo per enterprise. Il mid-market è scoperto.</div>
+    </div>
+
+    <div class="tut-pg">
+     <div class="tut-h1">★ SISTEMA INSIGHTS</div>
+     <p class="tut-p">Gli Insights sono analisi guidate che trasformano il grafico in una presentazione interattiva. Ogni insight racconta una storia precisa del mercato.</p>
+     <div class="tut-h2">COME FUNZIONA</div>
+     <div class="tut-tip g">
+      1. Clicca <b>★ INSIGHTS</b> in alto → menu di selezione<br>
+      2. Scegli l'insight che ti interessa<br>
+      3. Il grafico cambia automaticamente (vista, assi, filtri, colori)<br>
+      4. Una card slide-in spiega cosa stai vedendo e perché è strategicamente rilevante<br>
+      5. Naviga avanti/indietro tra tutti gli insights con le frecce → / ←
+     </div>
+     <div class="tut-h2">I 12 INSIGHTS DISPONIBILI</div>
+     <p class="tut-p">Coprono: concentrazione competitiva sul segmento forwarder, paradosso funding/AI, il white space del carrier-side, generazioni di startup, compliance come monopolio, differenze geografiche EU vs USA, SMB ignorato, evolution verso il "sistema di azione", pricing model revolution, velocità come fattore competitivo, M&A landscape futuro, e altro.</p>
+     <div class="tut-tip y"><b>Consiglio:</b> Per una sessione di analisi, esegui gli Insights in sequenza (1→12) per avere una narrativa completa del mercato in ~15 minuti.</div>
+    </div>
+
+   </div>
+  </div>
+  <div id="tut-ft">
+   <button class="tut-nb" id="tut-prev" onclick="navTut(-1)">← PREC</button>
+   <span class="tut-prog" id="tut-prog">1 / 8</span>
+   <button class="tut-nb pr" id="tut-next" onclick="navTut(1)">SUCC →</button>
+  </div>
+ </div>
+</div>
+
+<!-- ══ INSIGHTS MENU ══ -->
+<div id="ins-menu-ov" onclick="if(event.target===this)closeInsMenu()">
+ <div id="ins-menu">
+  <div id="ins-mhdr">
+   <span class="ins-mttl">★ SCEGLI UN INSIGHT</span>
+   <span style="font-family:var(--mono);font-size:9px;color:var(--muted);flex:1">12 analisi di mercato guidate</span>
+   <button class="ins-mx" onclick="closeInsMenu()">× CHIUDI</button>
+  </div>
+  <div id="ins-mgrid"></div>
+ </div>
+</div>
+
+<!-- ══ INSIGHTS CARD ══ -->
+<div id="ins-card">
+ <div id="ins-cin">
+  <div id="ins-hdr">
+   <div class="ins-num" id="ins-num">01</div>
+   <div class="ins-meta">
+    <div class="ins-ttl" id="ins-ttl">TITLE</div>
+    <div class="ins-sub" id="ins-sub">subtitle</div>
+   </div>
+   <button class="ins-xbtn" onclick="exitIns()">× ESCI</button>
+  </div>
+  <div id="ins-body"></div>
+ </div>
+ <div id="ins-ft">
+  <span class="ins-ctr" id="ins-ctr">1 di 12</span>
+  <div class="ins-nav">
+   <button class="ins-nb exit" onclick="exitIns()">ESCI</button>
+   <button class="ins-nb prev" onclick="navIns(-1)">← PREC</button>
+   <button class="ins-nb next" onclick="navIns(1)">SUCC →</button>
+  </div>
+ </div>
+</div>
+
 </body>
 </html>
